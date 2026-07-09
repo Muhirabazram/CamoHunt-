@@ -1,0 +1,235 @@
+/* =========================================
+   CAMO HUNT! — Profile Logic
+   ========================================= */
+
+const Profile = (() => {
+  let currentUserUid = null;
+  let birthdayUpdated = false;
+
+  function init() {
+    setupEventListeners();
+  }
+
+  function setupEventListeners() {
+    const formProfile = document.getElementById('formProfile');
+    const btnDeleteAccount = document.getElementById('btnDeleteAccount');
+    const btnResetPassword = document.getElementById('btnResetPassword');
+    
+    // Profile Edit Submit
+    if (formProfile) {
+      formProfile.addEventListener('submit', handleProfileUpdate);
+    }
+
+    // Modal navigation
+    if (btnResetPassword) {
+      btnResetPassword.addEventListener('click', () => {
+        if (typeof Modals !== 'undefined') Modals.open('modalResetPass');
+      });
+    }
+
+    if (btnDeleteAccount) {
+      btnDeleteAccount.addEventListener('click', () => {
+        if (typeof Modals !== 'undefined') Modals.open('modalConfirmDelete');
+      });
+    }
+
+    // Nested Modal logic
+    const formResetPass = document.getElementById('formResetPass');
+    if (formResetPass) {
+      formResetPass.addEventListener('submit', handleResetPassword);
+    }
+
+    const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+    const btnCancelDelete = document.getElementById('btnCancelDelete');
+    
+    if (btnConfirmDelete) btnConfirmDelete.addEventListener('click', confirmDeleteAccount);
+    if (btnCancelDelete) {
+      btnCancelDelete.addEventListener('click', () => {
+        if (typeof Modals !== 'undefined') Modals.close('modalConfirmDelete');
+      });
+    }
+
+    // Not yet implemented buttons
+    const btnChangeAvatar = document.getElementById('btnChangeAvatar');
+    const btnChangeBorder = document.getElementById('btnChangeBorder');
+    if (btnChangeAvatar) {
+      btnChangeAvatar.addEventListener('click', (e) => {
+        e.preventDefault();
+        Modals.showToast("Change Avatar coming soon!");
+      });
+    }
+    if (btnChangeBorder) {
+      btnChangeBorder.addEventListener('click', (e) => {
+        e.preventDefault();
+        Modals.showToast("Change Border coming soon!");
+      });
+    }
+  }
+
+  /**
+   * Load user data from Firestore and populate the form
+   */
+  async function loadUserData(uid) {
+    currentUserUid = uid;
+    if (!window.fbDb) return;
+
+    try {
+      const doc = await window.fbDb.collection('users').doc(uid).get();
+      if (doc.exists) {
+        const data = doc.data();
+        
+        // Populate inputs
+        document.getElementById('profileUsername').value = data.username || '';
+        document.getElementById('profileEmail').value = data.email || window.fbAuth.currentUser.email;
+        document.getElementById('profileCountry').value = data.country || 'Other';
+        document.getElementById('profileGender').value = data.gender || 'Prefer not to say';
+        document.getElementById('profileBio').value = data.bio || '';
+        
+        const birthdayInput = document.getElementById('profileBirthday');
+        birthdayInput.value = data.birthday || '';
+        
+        birthdayUpdated = data.birthdayUpdated || false;
+        
+        // Lock birthday if already updated once
+        if (birthdayUpdated && data.birthday !== "") {
+          birthdayInput.setAttribute('disabled', 'true');
+          birthdayInput.style.opacity = '0.7';
+        } else {
+          birthdayInput.removeAttribute('disabled');
+          birthdayInput.style.opacity = '1';
+        }
+
+        // Update Google Photo if exists
+        const user = window.fbAuth.currentUser;
+        if (user && user.photoURL) {
+          document.getElementById('profileAvatar').src = user.photoURL;
+        }
+
+      }
+    } catch (error) {
+      console.error("Error fetching profile:", error);
+    }
+  }
+
+  /**
+   * Handle updating profile data
+   */
+  async function handleProfileUpdate(e) {
+    e.preventDefault();
+    if (!window.fbDb || !currentUserUid) return;
+
+    const usernameInput = document.getElementById('profileUsername').value;
+    const country = document.getElementById('profileCountry').value;
+    const gender = document.getElementById('profileGender').value;
+    const birthdayInput = document.getElementById('profileBirthday');
+    const birthday = birthdayInput.value;
+    const bio = document.getElementById('profileBio').value;
+
+    const username = usernameInput.length > 16 ? usernameInput.slice(0, 16) : usernameInput;
+
+    const updateData = {
+      username: username,
+      country: country,
+      gender: gender,
+      bio: bio
+    };
+
+    // Update birthday if it wasn't locked
+    let checkingBirthdayLock = false;
+    if (!birthdayUpdated && !birthdayInput.disabled && birthday !== "") {
+      updateData.birthday = birthday;
+      updateData.birthdayUpdated = true;
+      checkingBirthdayLock = true;
+    }
+
+    try {
+      const user = window.fbAuth.currentUser;
+      
+      // Update Auth Profile
+      await user.updateProfile({ displayName: username });
+      
+      // Update Firestore
+      await window.fbDb.collection('users').doc(currentUserUid).update(updateData);
+      
+      Modals.showToast("Profile updated successfully!");
+      
+      if (checkingBirthdayLock) {
+        birthdayUpdated = true;
+        birthdayInput.setAttribute('disabled', 'true');
+        birthdayInput.style.opacity = '0.7';
+      }
+
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      Modals.showToast(error.message);
+    }
+  }
+
+  /**
+   * Handle password reset
+   */
+  async function handleResetPassword(e) {
+    e.preventDefault();
+    const user = window.fbAuth && window.fbAuth.currentUser;
+    if (!user) return;
+
+    const newPass = document.getElementById('resetNewPass').value;
+    const confirmPass = document.getElementById('resetConfirmPass').value;
+
+    if (newPass !== confirmPass) {
+      Modals.showToast("Passwords do not match!");
+      return;
+    }
+
+    try {
+      await user.updatePassword(newPass);
+      Modals.showToast("Password updated successfully!");
+      Modals.close('modalResetPass');
+      document.getElementById('formResetPass').reset();
+    } catch (error) {
+      console.error(error);
+      if (error.code === 'auth/requires-recent-login') {
+        Modals.showToast("Please logout and login again to reset password.");
+      } else {
+        Modals.showToast(error.message);
+      }
+    }
+  }
+
+  /**
+   * Handle account deletion
+   */
+  async function confirmDeleteAccount() {
+    const user = window.fbAuth && window.fbAuth.currentUser;
+    if (!user || !window.fbDb) return;
+
+    try {
+      const uid = user.uid;
+      // Delete Auth
+      await user.delete();
+      // Delete Firestore doc
+      await window.fbDb.collection('users').doc(uid).delete();
+      
+      Modals.closeAll();
+      Modals.showToast("Account deleted.");
+      
+      // Auth observer in auth.js will handle UI update
+    } catch (error) {
+      console.error(error);
+      if (error.code === 'auth/requires-recent-login') {
+        Modals.showToast("Please logout and login again to delete account.");
+      } else {
+        Modals.showToast(error.message);
+      }
+    }
+  }
+
+  return {
+    init,
+    loadUserData
+  };
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(Profile.init, 500);
+});

@@ -169,13 +169,7 @@ const Modals = (() => {
       });
     }
 
-    // Sign In
-    const btnSignIn = document.getElementById('btnSignIn');
-    if (btnSignIn) {
-      btnSignIn.addEventListener('click', () => {
-        showToast(Settings.t('toastSignInComingSoon'));
-      });
-    }
+    // Sign In logic is now handled in auth.js
   }
 
   /**
