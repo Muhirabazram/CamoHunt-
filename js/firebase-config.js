@@ -18,15 +18,15 @@ const firebaseConfig = {
   measurementId: "G-TFD16XHYXN"
 };
 
-// Initialize Firebase
+// Initialize Firebase only if the API key is set
 let app, auth, db;
-try {
+if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
   app = firebase.initializeApp(firebaseConfig);
   auth = firebase.auth();
   db = firebase.firestore();
   console.log('🔥 Firebase initialized successfully!');
-} catch (error) {
-  console.error("Firebase init error", error);
+} else {
+  console.warn('⚠️ Firebase is not configured yet! Please update js/firebase-config.js');
 }
 
 // Export for other modules to use
