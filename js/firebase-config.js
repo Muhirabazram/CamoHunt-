@@ -9,23 +9,24 @@
 // 4. Copy the firebaseConfig object and paste it below:
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCFBUFvvuLUKDrrkQf-Q0PTd9ZbtZNE0aA",
+  authDomain: "camo-hunt-82165.firebaseapp.com",
+  projectId: "camo-hunt-82165",
+  storageBucket: "camo-hunt-82165.firebasestorage.app",
+  messagingSenderId: "1075772860680",
+  appId: "1:1075772860680:web:44849a330760aabee0e4bd",
+  measurementId: "G-TFD16XHYXN"
 };
 
-// Initialize Firebase only if the API key is set
+// Initialize Firebase
 let app, auth, db;
-if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+try {
   app = firebase.initializeApp(firebaseConfig);
   auth = firebase.auth();
   db = firebase.firestore();
   console.log('🔥 Firebase initialized successfully!');
-} else {
-  console.warn('⚠️ Firebase is not configured yet! Please update js/firebase-config.js');
+} catch (error) {
+  console.error("Firebase init error", error);
 }
 
 // Export for other modules to use
