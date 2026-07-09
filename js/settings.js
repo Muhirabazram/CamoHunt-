@@ -231,8 +231,7 @@ const Settings = (() => {
         <p>${t.supportP1}</p>
         <p>${t.supportP2}</p>
         <div class="support-links">
-          <a href="#" target="_blank" rel="noopener" class="btn-support-link btn-support-link--saweria">🎁 Saweria</a>
-          <a href="#" target="_blank" rel="noopener" class="btn-support-link btn-support-link--buymeacoffee">☕ Buy Me a Coffee</a>
+          <a href="https://saweria.co/muhirabazram" target="_blank" rel="noopener" class="btn-support-link btn-support-link--saweria">🎁 Saweria</a>
         </div>
       `;
     }

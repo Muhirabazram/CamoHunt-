@@ -28,6 +28,10 @@ const Modals = (() => {
     overlay.classList.add('active');
     document.body.style.overflow = 'hidden';
 
+    if (typeof AudioManager !== 'undefined') {
+      AudioManager.playSfx('modalOpen');
+    }
+
     // Focus trap — focus the close button
     const closeBtn = overlay.querySelector('.modal__close');
     if (closeBtn) {
@@ -43,6 +47,10 @@ const Modals = (() => {
     if (!overlay) return;
 
     overlay.classList.remove('active');
+
+    if (typeof AudioManager !== 'undefined') {
+      AudioManager.playSfx('modalClose');
+    }
 
     // Check if any modal is still open
     const anyOpen = Object.values(modalMap).some(id => {

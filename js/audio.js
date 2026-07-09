@@ -108,6 +108,7 @@ const AudioManager = (() => {
       // Clean up listeners
       document.removeEventListener('click', onFirstInteraction);
       document.removeEventListener('touchstart', onFirstInteraction);
+      document.removeEventListener('touchend', onFirstInteraction);
       document.removeEventListener('keydown', onFirstInteraction);
     }
   }
@@ -161,7 +162,22 @@ const AudioManager = (() => {
     // Wait for user interaction to start BGM (browser policy)
     document.addEventListener('click', onFirstInteraction);
     document.addEventListener('touchstart', onFirstInteraction);
+    document.addEventListener('touchend', onFirstInteraction);
     document.addEventListener('keydown', onFirstInteraction);
+
+    // Handle tab visibility (pause when backgrounded, resume when active)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (bgmAudio && !bgmAudio.paused) {
+          bgmAudio.pause();
+        }
+      } else {
+        // Only resume if it was intended to be playing
+        if (isBgmPlaying && bgmAudio && bgmAudio.paused && !isBgmMuted) {
+          bgmAudio.play().catch(() => {});
+        }
+      }
+    });
   }
 
   /**

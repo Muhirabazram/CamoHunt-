@@ -224,9 +224,17 @@ const CamoHunt = (() => {
    */
   function initGlobalSfx() {
     document.addEventListener('click', (e) => {
-      const target = e.target.closest('button, .btn-main, .btn-icon, .btn-signin, .btn-dm, .btn-support-link, .modal__close, .volume-control__btn, .volume-control__icon');
+      const target = e.target.closest('button, .btn-main, .btn-icon, .btn-signin, .btn-dm, .btn-support-link, .modal__close, .volume-control__btn, .volume-control__icon, .select-language');
       if (target && typeof AudioManager !== 'undefined') {
         AudioManager.playSfx('click');
+      }
+    });
+
+    document.addEventListener('mouseover', (e) => {
+      const target = e.target.closest('button, .btn-main, .btn-icon, .btn-signin, .btn-dm, .btn-support-link, .modal__close, .volume-control__btn, .select-language');
+      // Only play hover if moving from outside the target to inside
+      if (target && e.relatedTarget && !target.contains(e.relatedTarget) && typeof AudioManager !== 'undefined') {
+        AudioManager.playSfx('hover');
       }
     });
   }
