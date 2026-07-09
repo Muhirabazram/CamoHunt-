@@ -1353,3 +1353,17 @@ body {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+.profile-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.profile-actions button {
+  padding: 10px 15px;
+  font-size: 14px;
+  flex: 1;
+}

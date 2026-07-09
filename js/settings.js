@@ -76,8 +76,7 @@ const Settings = (() => {
       btnLogout: 'Logout',
       btnChangeAvatar: 'Change Avatar',
       btnChangeBorder: 'Change Border',
-      birthdayInfoLocked: 'Birthday can only be changed once. You have already changed it.',
-      birthdayInfoUnlocked: 'Birthday can only be changed once. You still have 1 chance to change it.',
+      birthdayInfo: 'Birthday can only be changed once.',
       optGenderPrefer: 'Prefer not to say',
       optGenderMan: 'Man',
       optGenderGirl: 'Girl'
@@ -143,8 +142,7 @@ const Settings = (() => {
       btnLogout: 'Keluar',
       btnChangeAvatar: 'Ganti Avatar',
       btnChangeBorder: 'Ganti Bingkai',
-      birthdayInfoLocked: 'Tanggal lahir hanya bisa diubah satu kali saja. Anda sudah mengubahnya.',
-      birthdayInfoUnlocked: 'Tanggal lahir hanya bisa diubah satu kali saja. Anda masih punya 1 kesempatan.',
+      birthdayInfo: 'Tanggal lahir hanya bisa diubah satu kali saja.',
       optGenderPrefer: 'Memilih untuk tidak menyebutkan',
       optGenderMan: 'Laki-laki',
       optGenderGirl: 'Perempuan'

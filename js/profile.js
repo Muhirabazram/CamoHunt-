@@ -143,8 +143,11 @@ const Profile = (() => {
 
         // Update Google Photo if exists
         const user = window.fbAuth.currentUser;
+        const avatarEl = document.getElementById('profileAvatar');
         if (user && user.photoURL) {
-          document.getElementById('profileAvatar').src = user.photoURL;
+          avatarEl.src = user.photoURL;
+        } else {
+          avatarEl.src = 'assets/images/avatar-placeholder.jpg';
         }
 
         // Trigger counters update manually
@@ -278,21 +281,19 @@ const Profile = (() => {
     let t = tObj;
     if (!t && typeof Settings !== 'undefined') {
       const lang = Settings.get().language;
-      t = Settings.getTranslations()[lang]; // we need to add getTranslations to Settings, or just hardcode text here
+      t = Settings.getTranslations()[lang];
     }
 
-    // Since we don't have getTranslations exported, let's just grab the text based on Settings.get().language
     const isIndo = (typeof Settings !== 'undefined' && Settings.get().language === 'id');
-    const textLocked = isIndo ? "Tanggal lahir hanya bisa diubah satu kali saja. Anda sudah mengubahnya." : "Birthday can only be changed once. You have already changed it.";
-    const textUnlocked = isIndo ? "Tanggal lahir hanya bisa diubah satu kali saja. Anda masih punya 1 kesempatan." : "Birthday can only be changed once. You still have 1 chance to change it.";
+    const staticText = isIndo ? "Tanggal lahir hanya bisa diubah satu kali saja." : "Birthday can only be changed once.";
 
     if (t) {
-      infoEl.textContent = birthdayUpdated ? t.birthdayInfoLocked : t.birthdayInfoUnlocked;
+      infoEl.textContent = t.birthdayInfo;
     } else {
-      infoEl.textContent = birthdayUpdated ? textLocked : textUnlocked;
+      infoEl.textContent = staticText;
     }
     
-    infoEl.style.color = birthdayUpdated ? 'rgba(255, 100, 100, 0.9)' : 'rgba(255, 255, 255, 0.7)';
+    infoEl.style.color = 'rgba(255, 255, 255, 0.7)';
   }
 
   function refreshTranslation(t) {
