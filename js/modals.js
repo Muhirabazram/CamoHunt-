@@ -13,7 +13,12 @@ const Modals = (() => {
     about: 'modalAbout',
     bug: 'modalBug',
     support: 'modalSupport',
-    settings: 'modalSettings'
+    settings: 'modalSettings',
+    signIn: 'modalSignIn',
+    signUp: 'modalSignUp',
+    profile: 'modalProfile',
+    resetPass: 'modalResetPass',
+    confirmDelete: 'modalConfirmDelete'
   };
 
   // --- Private Methods ---
@@ -111,11 +116,21 @@ const Modals = (() => {
     const closeBug = document.getElementById('closeBug');
     const closeSupport = document.getElementById('closeSupport');
     const closeSettings = document.getElementById('closeSettings');
+    const closeSignIn = document.getElementById('closeSignIn');
+    const closeSignUp = document.getElementById('closeSignUp');
+    const closeProfile = document.getElementById('closeProfile');
+    const closeResetPass = document.getElementById('closeResetPass');
+    const closeConfirmDelete = document.getElementById('closeConfirmDelete');
 
     if (closeAbout) closeAbout.addEventListener('click', () => closeModal('modalAbout'));
     if (closeBug) closeBug.addEventListener('click', () => closeModal('modalBug'));
     if (closeSupport) closeSupport.addEventListener('click', () => closeModal('modalSupport'));
     if (closeSettings) closeSettings.addEventListener('click', () => closeModal('modalSettings'));
+    if (closeSignIn) closeSignIn.addEventListener('click', () => closeModal('modalSignIn'));
+    if (closeSignUp) closeSignUp.addEventListener('click', () => closeModal('modalSignUp'));
+    if (closeProfile) closeProfile.addEventListener('click', () => closeModal('modalProfile'));
+    if (closeResetPass) closeResetPass.addEventListener('click', () => closeModal('modalResetPass'));
+    if (closeConfirmDelete) closeConfirmDelete.addEventListener('click', () => closeModal('modalConfirmDelete'));
 
     // --- Click on overlay to close ---
     Object.values(modalMap).forEach(modalId => {
