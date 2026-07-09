@@ -366,6 +366,7 @@
           </div>
           <button class="btn-profile-action btn-change-avatar" id="btnChangeAvatar">Change Avatar</button>
           <button class="btn-profile-action btn-change-border" id="btnChangeBorder">Change Border</button>
+          <button class="btn-profile-action btn-logout" id="btnLogout" style="margin-top: 15px;">Logout</button>
         </div>
 
         <div class="profile-right">
@@ -373,13 +374,12 @@
             <div class="profile-group">
               <label>Username</label>
               <div class="input-with-edit">
-                <input type="text" id="profileUsername" maxlength="16" value="muhirabazram">
-                <span class="edit-icon">✏️</span>
+                <input type="text" id="profileUsername" maxlength="16" placeholder="Username">
               </div>
             </div>
             <div class="profile-group">
               <label>Email</label>
-              <input type="email" id="profileEmail" value="example@gmail.com" readonly class="input-readonly">
+              <input type="email" id="profileEmail" placeholder="Email" readonly class="input-readonly">
             </div>
             <div class="profile-group">
               <label>Country</label>
@@ -411,14 +411,12 @@
               <label>Birthday</label>
               <div class="input-with-icon profile-date-wrapper">
                 <input type="date" id="profileBirthday">
-                <span class="calendar-icon">📅</span>
               </div>
             </div>
             <div class="profile-group profile-group--bio">
               <label>Bio</label>
               <div class="input-with-edit">
-                <textarea id="profileBio" maxlength="50">aku gak tau siapa :)</textarea>
-                <span class="edit-icon">✏️</span>
+                <textarea id="profileBio" maxlength="50" placeholder="Write your bio here..."></textarea>
               </div>
             </div>
             

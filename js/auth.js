@@ -256,7 +256,8 @@ const Auth = (() => {
 
   return {
     init,
-    getCurrentUser: () => currentUser
+    getCurrentUser: () => currentUser,
+    updateAuthUI
   };
 })();
 

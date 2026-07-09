@@ -1119,6 +1119,7 @@ body {
 }
 .btn-change-avatar { background: linear-gradient(180deg, #ffda5a, #ff9d00); }
 .btn-change-border { background: linear-gradient(180deg, #000, #333); }
+.btn-logout { background: linear-gradient(180deg, #ff5a5a, #d30000); }
 
 .profile-right {
   flex: 1;

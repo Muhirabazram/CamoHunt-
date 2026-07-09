@@ -64,6 +64,23 @@ const Profile = (() => {
         Modals.showToast("Change Border coming soon!");
       });
     }
+
+    // Logout
+    const btnLogout = document.getElementById('btnLogout');
+    if (btnLogout) {
+      btnLogout.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (window.fbAuth) {
+          try {
+            await window.fbAuth.signOut();
+            Modals.closeAll();
+            Modals.showToast("Logged out successfully");
+          } catch (error) {
+            console.error("Logout error:", error);
+          }
+        }
+      });
+    }
   }
 
   /**
@@ -148,8 +165,8 @@ const Profile = (() => {
       // Update Auth Profile
       await user.updateProfile({ displayName: username });
       
-      // Update Firestore
-      await window.fbDb.collection('users').doc(currentUserUid).update(updateData);
+      // Update Firestore (use set with merge to avoid missing document errors)
+      await window.fbDb.collection('users').doc(currentUserUid).set(updateData, { merge: true });
       
       Modals.showToast("Profile updated successfully!");
       

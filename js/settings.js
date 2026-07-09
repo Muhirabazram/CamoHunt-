@@ -162,7 +162,11 @@ const Settings = (() => {
     if (btnJoin) btnJoin.textContent = t.join;
     if (btnLeaderboard) btnLeaderboard.textContent = t.leaderboard;
     if (btnSignIn) {
-      btnSignIn.innerHTML = `<span>${t.signIn}</span><span class="btn-signin__icon">👤</span>`;
+      if (typeof Auth !== 'undefined' && Auth.getCurrentUser && Auth.getCurrentUser()) {
+        Auth.updateAuthUI(Auth.getCurrentUser());
+      } else {
+        btnSignIn.innerHTML = `<span>${t.signIn}</span><span class="btn-signin__icon">👤</span>`;
+      }
     }
 
     // Tooltips
