@@ -231,6 +231,7 @@ const Auth = (() => {
       newBtn.style.borderColor = 'rgba(40, 200, 80, 0.6)';
       
       newBtn.addEventListener('click', () => {
+        if (typeof Profile !== 'undefined') Profile.loadUserData(user.uid);
         if (typeof Modals !== 'undefined') Modals.open('modalProfile');
       });
     } else {

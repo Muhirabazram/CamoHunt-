@@ -60,7 +60,27 @@ const Settings = (() => {
       toastSignInComingSoon: 'Sign In feature is coming soon!',
 
       // Loading
-      loading: 'Loading Camo Hunt!...'
+      loading: 'Loading Camo Hunt!...',
+
+      // Profile
+      profileTitle: 'Profile',
+      lblUsername: 'Username',
+      lblEmail: 'Email',
+      lblCountry: 'Country',
+      lblGender: 'Gender',
+      lblBirthday: 'Birthday',
+      lblBio: 'Bio',
+      btnUpdate: 'Update',
+      btnResetPass: 'Reset Password',
+      btnDeleteAccount: 'Delete Account',
+      btnLogout: 'Logout',
+      btnChangeAvatar: 'Change Avatar',
+      btnChangeBorder: 'Change Border',
+      birthdayInfoLocked: 'Birthday can only be changed once. You have already changed it.',
+      birthdayInfoUnlocked: 'Birthday can only be changed once. You still have 1 chance to change it.',
+      optGenderPrefer: 'Prefer not to say',
+      optGenderMan: 'Man',
+      optGenderGirl: 'Girl'
     },
     id: {
       // Main Menu
@@ -107,7 +127,27 @@ const Settings = (() => {
       toastSignInComingSoon: 'Fitur Masuk segera hadir!',
 
       // Loading
-      loading: 'Memuat Camo Hunt!...'
+      loading: 'Memuat Camo Hunt!...',
+
+      // Profile
+      profileTitle: 'Profil',
+      lblUsername: 'Nama Pengguna',
+      lblEmail: 'Email',
+      lblCountry: 'Negara',
+      lblGender: 'Jenis Kelamin',
+      lblBirthday: 'Tanggal Lahir',
+      lblBio: 'Bio',
+      btnUpdate: 'Perbarui',
+      btnResetPass: 'Ganti Kata Sandi',
+      btnDeleteAccount: 'Hapus Akun',
+      btnLogout: 'Keluar',
+      btnChangeAvatar: 'Ganti Avatar',
+      btnChangeBorder: 'Ganti Bingkai',
+      birthdayInfoLocked: 'Tanggal lahir hanya bisa diubah satu kali saja. Anda sudah mengubahnya.',
+      birthdayInfoUnlocked: 'Tanggal lahir hanya bisa diubah satu kali saja. Anda masih punya 1 kesempatan.',
+      optGenderPrefer: 'Memilih untuk tidak menyebutkan',
+      optGenderMan: 'Laki-laki',
+      optGenderGirl: 'Perempuan'
     }
   };
 
@@ -251,6 +291,49 @@ const Settings = (() => {
 
     // Update HTML lang attribute
     document.documentElement.lang = lang === 'id' ? 'id' : 'en';
+
+    // Profile Modal
+    const profileTitle = document.querySelector('#modalProfile .modal__title');
+    if (profileTitle) profileTitle.textContent = t.profileTitle;
+    
+    const els = {
+      lblUsername: document.getElementById('lblUsername'),
+      lblEmail: document.getElementById('lblEmail'),
+      lblCountry: document.getElementById('lblCountry'),
+      lblGender: document.getElementById('lblGender'),
+      lblBirthday: document.getElementById('lblBirthday'),
+      lblBio: document.getElementById('lblBio'),
+      btnUpdateProfile: document.getElementById('btnUpdateProfile'),
+      btnResetPassword: document.getElementById('btnResetPassword'),
+      btnDeleteAccount: document.getElementById('btnDeleteAccount'),
+      btnLogout: document.getElementById('btnLogout'),
+      btnChangeAvatar: document.getElementById('btnChangeAvatar'),
+      btnChangeBorder: document.getElementById('btnChangeBorder'),
+      optGenderPrefer: document.getElementById('optGenderPrefer'),
+      optGenderMan: document.getElementById('optGenderMan'),
+      optGenderGirl: document.getElementById('optGenderGirl')
+    };
+    
+    if (els.lblUsername) els.lblUsername.textContent = t.lblUsername;
+    if (els.lblEmail) els.lblEmail.textContent = t.lblEmail;
+    if (els.lblCountry) els.lblCountry.textContent = t.lblCountry;
+    if (els.lblGender) els.lblGender.textContent = t.lblGender;
+    if (els.lblBirthday) els.lblBirthday.textContent = t.lblBirthday;
+    if (els.lblBio) els.lblBio.textContent = t.lblBio;
+    if (els.btnUpdateProfile) els.btnUpdateProfile.textContent = t.btnUpdate;
+    if (els.btnResetPassword) els.btnResetPassword.textContent = t.btnResetPass;
+    if (els.btnDeleteAccount) els.btnDeleteAccount.textContent = t.btnDeleteAccount;
+    if (els.btnLogout) els.btnLogout.textContent = t.btnLogout;
+    if (els.btnChangeAvatar) els.btnChangeAvatar.textContent = t.btnChangeAvatar;
+    if (els.btnChangeBorder) els.btnChangeBorder.textContent = t.btnChangeBorder;
+    if (els.optGenderPrefer) els.optGenderPrefer.textContent = t.optGenderPrefer;
+    if (els.optGenderMan) els.optGenderMan.textContent = t.optGenderMan;
+    if (els.optGenderGirl) els.optGenderGirl.textContent = t.optGenderGirl;
+
+    // Trigger profile update to refresh birthday info text if available
+    if (typeof Profile !== 'undefined' && Profile.refreshTranslation) {
+      Profile.refreshTranslation(t);
+    }
   }
 
   /**

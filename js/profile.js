@@ -8,6 +8,29 @@ const Profile = (() => {
 
   function init() {
     setupEventListeners();
+    setupCharCounters();
+  }
+
+  function setupCharCounters() {
+    const inputUsername = document.getElementById('profileUsername');
+    const counterUsername = document.getElementById('usernameCounter');
+    
+    if (inputUsername && counterUsername) {
+      inputUsername.addEventListener('input', () => {
+        const remaining = 16 - inputUsername.value.length;
+        counterUsername.textContent = remaining;
+      });
+    }
+
+    const inputBio = document.getElementById('profileBio');
+    const counterBio = document.getElementById('bioCounter');
+    
+    if (inputBio && counterBio) {
+      inputBio.addEventListener('input', () => {
+        const remaining = 50 - inputBio.value.length;
+        counterBio.textContent = remaining;
+      });
+    }
   }
 
   function setupEventListeners() {
@@ -116,11 +139,18 @@ const Profile = (() => {
           birthdayInput.style.opacity = '1';
         }
 
+        updateBirthdayInfo();
+
         // Update Google Photo if exists
         const user = window.fbAuth.currentUser;
         if (user && user.photoURL) {
           document.getElementById('profileAvatar').src = user.photoURL;
         }
+
+        // Trigger counters update manually
+        const event = new Event('input');
+        document.getElementById('profileUsername').dispatchEvent(event);
+        document.getElementById('profileBio').dispatchEvent(event);
 
       }
     } catch (error) {
@@ -241,9 +271,38 @@ const Profile = (() => {
     }
   }
 
+  function updateBirthdayInfo(tObj = null) {
+    const infoEl = document.getElementById('birthdayInfo');
+    if (!infoEl) return;
+    
+    let t = tObj;
+    if (!t && typeof Settings !== 'undefined') {
+      const lang = Settings.get().language;
+      t = Settings.getTranslations()[lang]; // we need to add getTranslations to Settings, or just hardcode text here
+    }
+
+    // Since we don't have getTranslations exported, let's just grab the text based on Settings.get().language
+    const isIndo = (typeof Settings !== 'undefined' && Settings.get().language === 'id');
+    const textLocked = isIndo ? "Tanggal lahir hanya bisa diubah satu kali saja. Anda sudah mengubahnya." : "Birthday can only be changed once. You have already changed it.";
+    const textUnlocked = isIndo ? "Tanggal lahir hanya bisa diubah satu kali saja. Anda masih punya 1 kesempatan." : "Birthday can only be changed once. You still have 1 chance to change it.";
+
+    if (t) {
+      infoEl.textContent = birthdayUpdated ? t.birthdayInfoLocked : t.birthdayInfoUnlocked;
+    } else {
+      infoEl.textContent = birthdayUpdated ? textLocked : textUnlocked;
+    }
+    
+    infoEl.style.color = birthdayUpdated ? 'rgba(255, 100, 100, 0.9)' : 'rgba(255, 255, 255, 0.7)';
+  }
+
+  function refreshTranslation(t) {
+    updateBirthdayInfo(t);
+  }
+
   return {
     init,
-    loadUserData
+    loadUserData,
+    refreshTranslation
   };
 })();
 

@@ -366,23 +366,23 @@
           </div>
           <button class="btn-profile-action btn-change-avatar" id="btnChangeAvatar">Change Avatar</button>
           <button class="btn-profile-action btn-change-border" id="btnChangeBorder">Change Border</button>
-          <button class="btn-profile-action btn-logout" id="btnLogout" style="margin-top: 15px;">Logout</button>
         </div>
 
         <div class="profile-right">
           <form id="formProfile" class="profile-form">
             <div class="profile-group">
-              <label>Username</label>
+              <label id="lblUsername">Username</label>
               <div class="input-with-edit">
                 <input type="text" id="profileUsername" maxlength="16" placeholder="Username">
+                <span class="char-counter" id="usernameCounter">16</span>
               </div>
             </div>
             <div class="profile-group">
-              <label>Email</label>
+              <label id="lblEmail">Email</label>
               <input type="email" id="profileEmail" placeholder="Email" readonly class="input-readonly">
             </div>
             <div class="profile-group">
-              <label>Country</label>
+              <label id="lblCountry">Country</label>
               <div class="custom-select-wrapper profile-select">
                 <select id="profileCountry">
                   <option value="Indonesia">🇮🇩 Indonesia</option>
@@ -398,30 +398,35 @@
               </div>
             </div>
             <div class="profile-group">
-              <label>Gender</label>
+              <label id="lblGender">Gender</label>
               <div class="custom-select-wrapper profile-select">
                 <select id="profileGender">
-                  <option value="Prefer not to say">Prefer not to say</option>
-                  <option value="Man">Man</option>
-                  <option value="Girl">Girl</option>
+                  <option id="optGenderPrefer" value="Prefer not to say">Prefer not to say</option>
+                  <option id="optGenderMan" value="Man">Man</option>
+                  <option id="optGenderGirl" value="Girl">Girl</option>
                 </select>
               </div>
             </div>
-            <div class="profile-group">
-              <label>Birthday</label>
+            <div class="profile-group" style="margin-bottom: 2px;">
+              <label id="lblBirthday">Birthday</label>
               <div class="input-with-icon profile-date-wrapper">
                 <input type="date" id="profileBirthday">
               </div>
             </div>
+            <div id="birthdayInfo" style="font-size: 11px; color: rgba(255,255,255,0.7); margin-left: 110px; margin-bottom: 10px;">
+              Birthday can only be changed once.
+            </div>
             <div class="profile-group profile-group--bio">
-              <label>Bio</label>
+              <label id="lblBio">Bio</label>
               <div class="input-with-edit">
                 <textarea id="profileBio" maxlength="50" placeholder="Write your bio here..."></textarea>
+                <span class="char-counter" id="bioCounter">50</span>
               </div>
             </div>
             
             <div class="profile-actions">
-              <button type="button" class="btn-danger" id="btnDeleteAccount">Delete Account</button>
+              <button type="button" class="btn-danger" id="btnLogout">Logout</button>
+              <button type="button" class="btn-danger" id="btnDeleteAccount" style="background: #990000;">Delete Account</button>
               <button type="button" class="btn-secondary" id="btnResetPassword">Reset Password</button>
               <button type="submit" class="btn-success" id="btnUpdateProfile">Update</button>
             </div>
