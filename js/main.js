@@ -188,6 +188,7 @@ const CamoHunt = (() => {
     const loadStart = Date.now();
 
     // Init modules
+    if (typeof AudioManager !== 'undefined') AudioManager.init();
     Settings.init();
     Modals.init();
 
@@ -211,8 +212,23 @@ const CamoHunt = (() => {
     // Accessibility & UX
     initKeyboardSupport();
     preventContextMenu();
+    initGlobalSfx();
 
     console.log('🎮 Camo Hunt! initialized successfully');
+  }
+
+  // --- Global SFX ---
+
+  /**
+   * Attach click SFX to all interactive elements
+   */
+  function initGlobalSfx() {
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('button, .btn-main, .btn-icon, .btn-signin, .btn-dm, .btn-support-link, .modal__close, .volume-control__btn, .volume-control__icon');
+      if (target && typeof AudioManager !== 'undefined') {
+        AudioManager.playSfx('click');
+      }
+    });
   }
 
   // --- Start App ---

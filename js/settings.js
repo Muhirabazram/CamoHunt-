@@ -8,7 +8,9 @@ const Settings = (() => {
   const DEFAULTS = {
     language: 'en',
     volume: 70,
-    muted: false
+    muted: false,
+    sfxVolume: 80,
+    sfxMuted: false
   };
 
   // --- Translation Data ---
@@ -49,7 +51,8 @@ const Settings = (() => {
       // Settings Modal
       settingsTitle: 'Settings',
       settingsLanguage: 'Language',
-      settingsVolume: 'Volume',
+      settingsMusic: 'Music',
+      settingsSfx: 'SFX',
 
       // Toast Messages
       toastLanguageChanged: 'Language changed to English',
@@ -95,7 +98,8 @@ const Settings = (() => {
       // Settings Modal
       settingsTitle: 'Pengaturan',
       settingsLanguage: 'Bahasa',
-      settingsVolume: 'Volume',
+      settingsMusic: 'Musik',
+      settingsSfx: 'Efek Suara',
 
       // Toast Messages
       toastLanguageChanged: 'Bahasa diubah ke Bahasa Indonesia',
@@ -235,12 +239,12 @@ const Settings = (() => {
 
     // Settings Modal
     const settingsTitle = document.querySelector('#modalSettings .modal__title');
-    const settingsLangLabel = document.querySelector('#modalSettings .setting-item:first-child .setting-item__label');
-    const settingsVolLabel = document.querySelector('#modalSettings .setting-item:last-child .setting-item__label');
+    const settingsItems = document.querySelectorAll('#modalSettings .setting-item');
 
     if (settingsTitle) settingsTitle.textContent = t.settingsTitle;
-    if (settingsLangLabel) settingsLangLabel.textContent = t.settingsLanguage;
-    if (settingsVolLabel) settingsVolLabel.textContent = t.settingsVolume;
+    if (settingsItems[0]) settingsItems[0].querySelector('.setting-item__label').textContent = t.settingsLanguage;
+    if (settingsItems[1]) settingsItems[1].querySelector('.setting-item__label').textContent = t.settingsMusic;
+    if (settingsItems[2]) settingsItems[2].querySelector('.setting-item__label').textContent = t.settingsSfx;
 
     // Update HTML lang attribute
     document.documentElement.lang = lang === 'id' ? 'id' : 'en';
@@ -309,6 +313,10 @@ const Settings = (() => {
         saveSettings();
         updateVolumeIcon();
         updateSliderFill(volumeSlider);
+        // Sync with AudioManager
+        if (typeof AudioManager !== 'undefined') {
+          AudioManager.setBgmVolume(currentSettings.volume);
+        }
       });
     }
 
@@ -326,6 +334,9 @@ const Settings = (() => {
         }
         saveSettings();
         updateVolumeIcon();
+        if (typeof AudioManager !== 'undefined') {
+          AudioManager.setBgmVolume(currentSettings.volume);
+        }
       });
     }
 
@@ -339,6 +350,9 @@ const Settings = (() => {
         }
         saveSettings();
         updateVolumeIcon();
+        if (typeof AudioManager !== 'undefined') {
+          AudioManager.setBgmVolume(currentSettings.volume);
+        }
       });
     }
 
@@ -353,12 +367,79 @@ const Settings = (() => {
         }
         saveSettings();
         updateVolumeIcon();
+        if (typeof AudioManager !== 'undefined') {
+          AudioManager.setBgmMuted(currentSettings.muted);
+        }
       });
     }
 
-    // Apply initial language
+    // --- SFX Volume Controls ---
+    const sfxSlider = document.getElementById('sfxVolumeSlider');
+    const sfxIcon = document.getElementById('sfxVolumeIcon');
+    const sfxDown = document.getElementById('sfxVolumeDown');
+    const sfxUp = document.getElementById('sfxVolumeUp');
+
+    function updateSfxIcon() {
+      if (!sfxIcon) return;
+      if (currentSettings.sfxMuted || currentSettings.sfxVolume === 0) {
+        sfxIcon.textContent = '🔕';
+      } else {
+        sfxIcon.textContent = '🔔';
+      }
+    }
+
+    if (sfxSlider) {
+      sfxSlider.value = currentSettings.sfxMuted ? 0 : currentSettings.sfxVolume;
+      updateSliderFill(sfxSlider);
+
+      sfxSlider.addEventListener('input', (e) => {
+        currentSettings.sfxVolume = parseInt(e.target.value);
+        currentSettings.sfxMuted = currentSettings.sfxVolume === 0;
+        saveSettings();
+        updateSfxIcon();
+        updateSliderFill(sfxSlider);
+        if (typeof AudioManager !== 'undefined') {
+          AudioManager.setSfxVolume(currentSettings.sfxVolume);
+        }
+      });
+    }
+
+    if (sfxDown) {
+      sfxDown.addEventListener('click', () => {
+        currentSettings.sfxVolume = Math.max(0, currentSettings.sfxVolume - 10);
+        currentSettings.sfxMuted = currentSettings.sfxVolume === 0;
+        if (sfxSlider) { sfxSlider.value = currentSettings.sfxVolume; updateSliderFill(sfxSlider); }
+        saveSettings();
+        updateSfxIcon();
+        if (typeof AudioManager !== 'undefined') AudioManager.setSfxVolume(currentSettings.sfxVolume);
+      });
+    }
+
+    if (sfxUp) {
+      sfxUp.addEventListener('click', () => {
+        currentSettings.sfxVolume = Math.min(100, currentSettings.sfxVolume + 10);
+        currentSettings.sfxMuted = false;
+        if (sfxSlider) { sfxSlider.value = currentSettings.sfxVolume; updateSliderFill(sfxSlider); }
+        saveSettings();
+        updateSfxIcon();
+        if (typeof AudioManager !== 'undefined') AudioManager.setSfxVolume(currentSettings.sfxVolume);
+      });
+    }
+
+    if (sfxIcon) {
+      sfxIcon.addEventListener('click', () => {
+        currentSettings.sfxMuted = !currentSettings.sfxMuted;
+        if (sfxSlider) { sfxSlider.value = currentSettings.sfxMuted ? 0 : currentSettings.sfxVolume; updateSliderFill(sfxSlider); }
+        saveSettings();
+        updateSfxIcon();
+        if (typeof AudioManager !== 'undefined') AudioManager.setSfxMuted(currentSettings.sfxMuted);
+      });
+    }
+
+    // Apply initial states
     applyLanguage(currentSettings.language);
     updateVolumeIcon();
+    updateSfxIcon();
   }
 
   /**

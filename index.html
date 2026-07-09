@@ -216,15 +216,28 @@
             </div>
           </div>
 
-          <!-- Volume Setting -->
+          <!-- BGM Volume Setting -->
           <div class="setting-item">
-            <label class="setting-item__label">Volume</label>
+            <label class="setting-item__label">Music</label>
             <div class="setting-item__control">
               <div class="volume-control">
                 <span class="volume-control__icon" id="volumeIcon" title="Mute/Unmute">🔊</span>
                 <button class="volume-control__btn" id="volumeDown" aria-label="Volume Down">−</button>
                 <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="70">
                 <button class="volume-control__btn" id="volumeUp" aria-label="Volume Up">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SFX Volume Setting -->
+          <div class="setting-item">
+            <label class="setting-item__label">SFX</label>
+            <div class="setting-item__control">
+              <div class="volume-control">
+                <span class="volume-control__icon" id="sfxVolumeIcon" title="Mute/Unmute SFX">🔔</span>
+                <button class="volume-control__btn" id="sfxVolumeDown" aria-label="SFX Volume Down">−</button>
+                <input type="range" class="volume-slider" id="sfxVolumeSlider" min="0" max="100" value="80">
+                <button class="volume-control__btn" id="sfxVolumeUp" aria-label="SFX Volume Up">+</button>
               </div>
             </div>
           </div>
@@ -237,6 +250,7 @@
   <div class="toast" id="toast"></div>
 
   <!-- Scripts -->
+  <script src="js/audio.js"></script>
   <script src="js/settings.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/main.js"></script>
