@@ -133,7 +133,10 @@ const Auth = (() => {
 
       // Send Verification Email
       await user.sendEmailVerification();
-      Modals.showToast("Account created! Please check your email to verify.");
+      Modals.showToast("Account created! Please check your email to verify before logging in.");
+      
+      // Sign out immediately so they have to verify first
+      await window.fbAuth.signOut();
       
       Modals.close('modalSignUp');
       formSignUp.reset();
@@ -156,6 +159,13 @@ const Auth = (() => {
 
     try {
       const userCredential = await window.fbAuth.signInWithEmailAndPassword(email, password);
+      const user = userCredential.user;
+
+      if (!user.emailVerified) {
+        await window.fbAuth.signOut();
+        Modals.showToast("Please verify your email first! Check your inbox.");
+        return;
+      }
       
       Modals.close('modalSignIn');
       Modals.showToast("Successfully logged in!");

@@ -214,10 +214,62 @@ const CamoHunt = (() => {
     preventContextMenu();
     initGlobalSfx();
 
+    // Game buttons
+    initGameButtons();
+
     console.log('🎮 Camo Hunt! initialized successfully');
   }
 
   // --- Global SFX ---
+
+  /**
+   * Initialize game-related buttons
+   */
+  function initGameButtons() {
+    // Back to menu button
+    const btnBackToMenu = document.getElementById('btnBackToMenu');
+    if (btnBackToMenu) {
+      btnBackToMenu.addEventListener('click', () => {
+        if (typeof GameEngine !== 'undefined') {
+          GameEngine.resetGame();
+        }
+      });
+    }
+
+    // Play Again button
+    const btnPlayAgain = document.getElementById('btnPlayAgain');
+    if (btnPlayAgain) {
+      btnPlayAgain.addEventListener('click', () => {
+        if (typeof GameEngine !== 'undefined') {
+          const state = GameEngine.getState();
+          if (state.currentLevel) {
+            GameEngine.loadLevel(state.currentLevel.levelId);
+            GameEngine.startGame();
+          }
+        }
+      });
+    }
+
+    // Back to Levels button
+    const btnBackToLevels = document.getElementById('btnBackToLevels');
+    if (btnBackToLevels) {
+      btnBackToLevels.addEventListener('click', () => {
+        if (typeof GameEngine !== 'undefined') {
+          GameEngine.backToLevelSelect();
+        }
+      });
+    }
+
+    // Close Level Select
+    const closeLevelSelect = document.getElementById('closeLevelSelect');
+    if (closeLevelSelect) {
+      closeLevelSelect.addEventListener('click', () => {
+        if (typeof Modals !== 'undefined') {
+          Modals.close('modalLevelSelect');
+        }
+      });
+    }
+  }
 
   /**
    * Attach click SFX to all interactive elements

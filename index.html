@@ -303,14 +303,6 @@
             <input type="email" id="signupEmail" required>
           </div>
           <div class="auth-group">
-            <label>Verify</label>
-            <div class="input-with-button">
-              <input type="text" disabled placeholder="Link via Email" class="disabled-input">
-              <button type="button" class="btn-send-code" id="btnSendVerify" disabled>Auto Verify</button>
-            </div>
-            <small style="color:white; font-size: 0.7rem; margin-top: -5px; text-align: left; display: block;">*Verification link will be sent after sign up.</small>
-          </div>
-          <div class="auth-group">
             <label for="signupPassword">Password</label>
             <div class="input-with-icon">
               <input type="password" id="signupPassword" required minlength="6">
@@ -344,6 +336,9 @@
                 <option value="Other">Other</option>
               </select>
             </div>
+          </div>
+          <div style="text-align: center; font-size: 11px; color: rgba(255,255,255,0.7); margin-bottom: 15px;">
+            *A verification link will be sent to your email after you click "Create Account".
           </div>
           <button type="submit" class="btn-auth-submit btn-auth-submit--wide">Create Account</button>
         </form>
@@ -484,6 +479,212 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast"></div>
 
+  <!-- ============================================ -->
+  <!-- GAME SCREEN -->
+  <!-- ============================================ -->
+
+  <!-- Level Select Modal -->
+  <div class="modal-overlay" id="modalLevelSelect">
+    <div class="modal modal--level-select">
+      <button class="modal__close" id="closeLevelSelect" aria-label="Close">✕</button>
+      <h2 class="modal__title modal__title--auth">Select Level</h2>
+      <div class="modal__body modal__body--auth">
+        <div class="level-grid" id="levelGrid">
+          <!-- Levels will be populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Room Modal -->
+  <div class="modal-overlay" id="modalCreateRoom">
+    <div class="modal modal--auth">
+      <button class="modal__close" id="closeCreateRoom" aria-label="Close">✕</button>
+      <h2 class="modal__title modal__title--auth">Create Room</h2>
+      <div class="modal__body modal__body--auth">
+        <form id="formCreateRoom" class="auth-form">
+          <div class="auth-group">
+            <label for="createRoomLevel">Select Level</label>
+            <select id="createRoomLevel" class="select-language">
+              <option value="1">🟢 1 - Easy (2 chars, 5 lives)</option>
+              <option value="2">🟡 2 - Medium (3 chars, 4 lives)</option>
+              <option value="3">🔴 3 - Hard (4 chars, 3 lives)</option>
+              <option value="4">💀 4 - Impossible (5 chars, 2 lives)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-auth-submit">Create Room</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join Room Modal -->
+  <div class="modal-overlay" id="modalJoinRoom">
+    <div class="modal modal--auth">
+      <button class="modal__close" id="closeJoinRoom" aria-label="Close">✕</button>
+      <h2 class="modal__title modal__title--auth">Join Room</h2>
+      <div class="modal__body modal__body--auth">
+        <form id="formJoinRoom" class="auth-form">
+          <div class="auth-group">
+            <label for="joinRoomCode">Room Code</label>
+            <input type="text" id="joinRoomCode" placeholder="Enter 6-digit code" maxlength="6" required style="text-transform: uppercase; letter-spacing: 3px; font-size: 20px; text-align: center;">
+          </div>
+          <button type="submit" class="btn-auth-submit">Join Room</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Waiting Room Modal -->
+  <div class="modal-overlay" id="modalWaitingRoom">
+    <div class="modal modal--auth">
+      <button class="modal__close" id="closeWaitingRoom" aria-label="Close">✕</button>
+      <h2 class="modal__title modal__title--auth">Waiting Room</h2>
+      <div class="modal__body modal__body--auth">
+        <div class="room-code-section">
+          <p style="color: white; font-size: 14px; margin-bottom: 10px;">Share this code with friends:</p>
+          <div class="room-code-display" id="roomCodeDisplay">XXXXXX</div>
+          <button type="button" class="btn-google-sign" id="btnCopyCode" style="font-size: 14px; padding: 8px 16px; margin-top: 10px;">
+            📋 Copy Code
+          </button>
+        </div>
+        
+        <div class="player-list-section">
+          <p style="color: white; font-size: 14px; margin-bottom: 10px;">Players:</p>
+          <div class="player-list" id="playerList">
+            <!-- Players will be populated by JS -->
+          </div>
+        </div>
+        
+        <div class="room-actions">
+          <button type="button" class="btn-auth-submit" id="btnReady" style="background: linear-gradient(180deg, #5cd67c, #28a745);">Ready</button>
+          <button type="button" class="btn-auth-submit" id="btnStartGame" style="display: none;">Start Game</button>
+          <button type="button" class="btn-danger" id="btnLeaveRoom">Leave Room</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div class="modal-overlay" id="modalLeaderboard">
+    <div class="modal modal--auth">
+      <button class="modal__close" id="closeLeaderboard" aria-label="Close">✕</button>
+      <h2 class="modal__title modal__title--auth" id="leaderboardTitle">Leaderboard</h2>
+      <div class="modal__body modal__body--auth">
+        <!-- Filters -->
+        <div class="leaderboard-filters">
+          <select class="select-language" id="leaderboardLevelFilter">
+            <option value="all">All Levels</option>
+            <option value="1">Level 1 - Playroom</option>
+            <option value="2">Level 2 - Forest</option>
+            <option value="3">Level 3 - City</option>
+          </select>
+          <select class="select-language" id="leaderboardCountryFilter">
+            <option value="all">All Countries</option>
+            <option value="Indonesia">🇮🇩 Indonesia</option>
+            <option value="Malaysia">🇲🇾 Malaysia</option>
+            <option value="Singapore">🇸🇬 Singapore</option>
+            <option value="Thailand">🇹🇭 Thailand</option>
+            <option value="Philippines">🇵🇭 Philippines</option>
+            <option value="Japan">🇯🇵 Japan</option>
+            <option value="South Korea">🇰🇷 South Korea</option>
+            <option value="United States">🇺🇸 United States</option>
+            <option value="Other">🌍 Other</option>
+          </select>
+        </div>
+
+        <!-- My Rank -->
+        <div class="my-rank-section" id="myRankDisplay">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Leaderboard List -->
+        <div class="leaderboard-list" id="leaderboardList">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Pagination -->
+        <div class="leaderboard-pagination" id="leaderboardPagination">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div class="game-screen" id="gameScreen">
+    <!-- Game Header -->
+    <div class="game-header">
+      <div class="game-header__left">
+        <button class="btn-game btn-game--back" id="btnBackToMenu">
+          <span>←</span>
+        </button>
+        <div class="game-info">
+          <span class="game-level-name" id="gameLevelName">Level 1</span>
+          <span class="game-difficulty" id="gameDifficulty">Easy</span>
+        </div>
+      </div>
+      <div class="game-header__center">
+        <div class="game-lives" id="gameLives">
+          <span class="lives-label">Lives</span>
+          <span class="lives-value">❤️❤️❤️❤️❤️</span>
+        </div>
+        <div class="game-timer" id="gameTimer">
+          <span class="timer-icon">⏱</span>
+          <span class="timer-value">15:00</span>
+        </div>
+        <div class="game-stage">
+          <span class="stage-label">Stage</span>
+          <span class="stage-value" id="gameStage">1/5</span>
+        </div>
+      </div>
+      <div class="game-header__right">
+        <div class="game-score">
+          <span class="score-label">Score</span>
+          <span class="score-value" id="gameScore">0</span>
+        </div>
+        <div class="game-found">
+          <span class="found-label">Found</span>
+          <span class="found-value" id="gameFound">0/2</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Image Container -->
+    <div class="game-image-container" id="gameImageContainer">
+      <img src="" alt="Find the hidden characters!" class="game-image" id="gameImage">
+      <!-- Click effects will be added here -->
+    </div>
+
+    <!-- Game Footer -->
+    <div class="game-footer">
+      <button class="btn-game btn-game--hint" id="btnHint">
+        <span>💡</span>
+        <span>Hint</span>
+      </button>
+      <button class="btn-game btn-game--pause" id="btnPause">
+        <span>⏸</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Game Result Screen -->
+  <div class="game-result" id="gameResult">
+    <div class="result-content">
+      <h2 class="result-title">Level Complete!</h2>
+      <div class="result-stars">⭐⭐⭐</div>
+      <div class="result-stats">
+        <div class="result-score">Total Score: 0</div>
+        <div class="result-time">Time: 0:00</div>
+        <div class="result-stages">Stages: 5/5</div>
+      </div>
+      <div class="result-buttons">
+        <button class="btn-main" id="btnPlayAgain">Play Again</button>
+        <button class="btn-main" id="btnBackToLevels">Back to Levels</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <!-- Firebase App (the core Firebase SDK) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -499,6 +700,9 @@
   <script src="js/modals.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/profile.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/room.js"></script>
+  <script src="js/leaderboard.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

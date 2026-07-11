@@ -18,7 +18,12 @@ const Modals = (() => {
     signUp: 'modalSignUp',
     profile: 'modalProfile',
     resetPass: 'modalResetPass',
-    confirmDelete: 'modalConfirmDelete'
+    confirmDelete: 'modalConfirmDelete',
+    levelSelect: 'modalLevelSelect',
+    createRoom: 'modalCreateRoom',
+    joinRoom: 'modalJoinRoom',
+    waitingRoom: 'modalWaitingRoom',
+    leaderboard: 'modalLeaderboard'
   };
 
   // --- Private Methods ---
@@ -152,37 +157,17 @@ const Modals = (() => {
     });
 
     // --- "Coming Soon" buttons ---
-    // Play
+    // Play - Open Level Select
     const btnPlay = document.getElementById('btnPlay');
     if (btnPlay) {
       btnPlay.addEventListener('click', () => {
-        showToast(Settings.t('toastFeatureComingSoon'));
+        openLevelSelect();
       });
     }
 
-    // Create
-    const btnCreate = document.getElementById('btnCreate');
-    if (btnCreate) {
-      btnCreate.addEventListener('click', () => {
-        showToast(Settings.t('toastFeatureComingSoon'));
-      });
-    }
-
-    // Join
-    const btnJoin = document.getElementById('btnJoin');
-    if (btnJoin) {
-      btnJoin.addEventListener('click', () => {
-        showToast(Settings.t('toastFeatureComingSoon'));
-      });
-    }
-
-    // Leaderboard
-    const btnLeaderboard = document.getElementById('btnLeaderboard');
-    if (btnLeaderboard) {
-      btnLeaderboard.addEventListener('click', () => {
-        showToast(Settings.t('toastFeatureComingSoon'));
-      });
-    }
+    // Create - Handled by RoomSystem
+    // Join - Handled by RoomSystem
+    // Leaderboard - Handled by Leaderboard
 
     // Sign In logic is now handled in auth.js
   }
@@ -206,6 +191,55 @@ const Modals = (() => {
       toast.classList.remove('show');
       toastTimer = null;
     }, TOAST_DURATION);
+  }
+
+  /**
+   * Open Level Select and populate levels
+   */
+  function openLevelSelect() {
+    const levelGrid = document.getElementById('levelGrid');
+    if (!levelGrid) return;
+
+    // Get levels from GameEngine
+    const levels = typeof GameEngine !== 'undefined' ? GameEngine.getLevels() : [];
+
+    // Clear existing
+    levelGrid.innerHTML = '';
+
+    // Create level cards
+    levels.forEach(level => {
+      const card = document.createElement('div');
+      card.className = `level-card level-card--${level.difficulty}`;
+      card.innerHTML = `
+        <div class="level-card__number">${level.levelId}</div>
+        <div class="level-card__name">${level.name}</div>
+        <div class="level-card__difficulty">${level.difficulty}</div>
+      `;
+      card.addEventListener('click', () => {
+        startLevel(level.levelId);
+      });
+      levelGrid.appendChild(card);
+    });
+
+    openModal('modalLevelSelect');
+  }
+
+  /**
+   * Start a specific level
+   */
+  function startLevel(levelId) {
+    if (typeof GameEngine === 'undefined') {
+      showToast('Game engine not loaded!');
+      return;
+    }
+
+    // Load and start the level
+    if (GameEngine.loadLevel(levelId)) {
+      closeAll();
+      GameEngine.startGame();
+    } else {
+      showToast('Failed to load level!');
+    }
   }
 
   return {
