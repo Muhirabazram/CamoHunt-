@@ -493,6 +493,53 @@ const GameEngine = (() => {
       container.appendChild(effect);
       setTimeout(() => effect.remove(), 1000);
     }
+
+    // Paint splash effect
+    showPaintSplash(x, y);
+  }
+
+  /**
+   * Show colorful paint splash effect (Meccha Chameleon style)
+   */
+  function showPaintSplash(x, y) {
+    const container = document.getElementById('gameImageContainer');
+    if (!container) return;
+
+    const splash = document.createElement('div');
+    splash.className = 'game-paint-splash';
+    splash.style.left = x + 'px';
+    splash.style.top = y + 'px';
+
+    const colors = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#007aff', '#5856d6', '#af52de', '#ff2d55', '#00c7be', '#ff6482'];
+    const blobCount = 10 + Math.floor(Math.random() * 5);
+
+    for (let i = 0; i < blobCount; i++) {
+      const blob = document.createElement('div');
+      blob.className = 'splash-blob';
+
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const size = 15 + Math.random() * 30;
+      const angle = (Math.PI * 2 * i) / blobCount + (Math.random() - 0.5) * 0.8;
+      const distance = 20 + Math.random() * 50;
+      const bx = Math.cos(angle) * distance;
+      const by = Math.sin(angle) * distance;
+      const delay = Math.random() * 0.15;
+
+      blob.style.cssText = `
+        width: ${size}px;
+        height: ${size}px;
+        background: ${color};
+        left: ${bx}px;
+        top: ${by}px;
+        animation-delay: ${delay}s;
+        border-radius: ${40 + Math.random() * 20}%;
+      `;
+
+      splash.appendChild(blob);
+    }
+
+    container.appendChild(splash);
+    setTimeout(() => splash.remove(), 1300);
   }
 
   /**

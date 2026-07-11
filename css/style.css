@@ -1949,6 +1949,47 @@ body {
   }
 }
 
+/* Paint Splash Effect (Meccha Chameleon style) */
+.game-paint-splash {
+  position: absolute;
+  pointer-events: none;
+  z-index: 8;
+  transform: translate(-50%, -50%);
+  animation: splashFade 1.2s ease-out forwards;
+}
+
+.splash-blob {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  animation: blobPop 1.1s ease-out forwards;
+  filter: blur(1px);
+}
+
+@keyframes blobPop {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, -50%) scale(1.3);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes splashFade {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 /* Stage Complete Animation */
 .game-stage-complete {
   position: absolute;
@@ -2434,4 +2475,78 @@ body {
   padding: 10px 15px;
   font-size: 14px;
   flex: 1;
+}
+
+/* =========================================
+   TUTORIAL MODAL STYLES
+   ========================================= */
+
+.tutorial-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tutorial-step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.tutorial-step:hover {
+  background: rgba(0, 0, 0, 0.25);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.tutorial-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+  width: 36px;
+  text-align: center;
+}
+
+.tutorial-step strong {
+  color: #ffd54f;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.tutorial-step p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Login Warning Modal Specific */
+#modalLoginWarning .modal__body p {
+  color: white;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+@media (max-width: 480px) {
+  .tutorial-step {
+    padding: 12px 14px;
+  }
+
+  .tutorial-icon {
+    font-size: 24px;
+    width: 30px;
+  }
+
+  .tutorial-step strong {
+    font-size: 14px;
+  }
+
+  .tutorial-step p {
+    font-size: 13px;
+  }
 }

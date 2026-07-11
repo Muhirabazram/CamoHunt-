@@ -23,7 +23,9 @@ const Modals = (() => {
     createRoom: 'modalCreateRoom',
     joinRoom: 'modalJoinRoom',
     waitingRoom: 'modalWaitingRoom',
-    leaderboard: 'modalLeaderboard'
+    leaderboard: 'modalLeaderboard',
+    loginWarning: 'modalLoginWarning',
+    tutorial: 'modalTutorial'
   };
 
   // --- Private Methods ---
@@ -126,6 +128,8 @@ const Modals = (() => {
     const closeProfile = document.getElementById('closeProfile');
     const closeResetPass = document.getElementById('closeResetPass');
     const closeConfirmDelete = document.getElementById('closeConfirmDelete');
+    const closeLoginWarning = document.getElementById('closeLoginWarning');
+    const closeTutorial = document.getElementById('closeTutorial');
 
     if (closeAbout) closeAbout.addEventListener('click', () => closeModal('modalAbout'));
     if (closeBug) closeBug.addEventListener('click', () => closeModal('modalBug'));
@@ -136,6 +140,39 @@ const Modals = (() => {
     if (closeProfile) closeProfile.addEventListener('click', () => closeModal('modalProfile'));
     if (closeResetPass) closeResetPass.addEventListener('click', () => closeModal('modalResetPass'));
     if (closeConfirmDelete) closeConfirmDelete.addEventListener('click', () => closeModal('modalConfirmDelete'));
+    if (closeLoginWarning) closeLoginWarning.addEventListener('click', () => closeModal('modalLoginWarning'));
+    if (closeTutorial) closeTutorial.addEventListener('click', () => {
+      closeModal('modalTutorial');
+      openLevelSelect();
+    });
+
+    // --- Login Warning Buttons ---
+    const btnWarningLogin = document.getElementById('btnWarningLogin');
+    const btnWarningSkip = document.getElementById('btnWarningSkip');
+
+    if (btnWarningLogin) {
+      btnWarningLogin.addEventListener('click', () => {
+        closeModal('modalLoginWarning');
+        openModal('modalSignIn');
+      });
+    }
+
+    if (btnWarningSkip) {
+      btnWarningSkip.addEventListener('click', () => {
+        closeModal('modalLoginWarning');
+        openModal('modalTutorial');
+      });
+    }
+
+    // --- Tutorial Button ---
+    const btnTutorialDone = document.getElementById('btnTutorialDone');
+    if (btnTutorialDone) {
+      btnTutorialDone.addEventListener('click', () => {
+        localStorage.setItem('camoHunt_tutorialSeen', 'true');
+        closeModal('modalTutorial');
+        openLevelSelect();
+      });
+    }
 
     // --- Click on overlay to close ---
     Object.values(modalMap).forEach(modalId => {
@@ -156,12 +193,23 @@ const Modals = (() => {
       }
     });
 
-    // --- "Coming Soon" buttons ---
-    // Play - Open Level Select
+    // --- Play Button - Login check & Tutorial flow ---
     const btnPlay = document.getElementById('btnPlay');
     if (btnPlay) {
       btnPlay.addEventListener('click', () => {
-        openLevelSelect();
+        const user = (typeof Auth !== 'undefined' && Auth.getCurrentUser) ? Auth.getCurrentUser() : null;
+        const hasSeenTutorial = localStorage.getItem('camoHunt_tutorialSeen') === 'true';
+
+        if (!user) {
+          // Not logged in → show warning first
+          openModal('modalLoginWarning');
+        } else if (!hasSeenTutorial) {
+          // Logged in but first time → show tutorial
+          openModal('modalTutorial');
+        } else {
+          // Logged in and seen tutorial → go to level select
+          openLevelSelect();
+        }
       });
     }
 

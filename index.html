@@ -483,6 +483,74 @@
   <!-- GAME SCREEN -->
   <!-- ============================================ -->
 
+  <!-- Login Warning Modal -->
+  <div class="modal-overlay" id="modalLoginWarning">
+    <div class="modal modal--auth">
+      <button class="modal__close" id="closeLoginWarning" aria-label="Close">✕</button>
+      <h2 class="modal__title modal__title--auth">⚠️ Wait!</h2>
+      <div class="modal__body modal__body--auth">
+        <p style="color:white; font-size:16px; line-height:1.8; margin-bottom:24px;">
+          You haven't logged in yet! Please log in or create an account first so your game progress, scores, and achievements can be saved to your account.
+        </p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-auth-submit" id="btnWarningLogin" style="width:auto; padding:12px 30px; font-size:18px;">Login</button>
+          <button class="btn-auth-submit" id="btnWarningSkip" style="width:auto; padding:12px 30px; font-size:18px; background:linear-gradient(180deg,#888,#555);">Skip</button>
+        </div>
+        <p style="color:rgba(255,255,255,0.5); font-size:12px; margin-top:16px;">
+          Note: Progress without an account will be lost when you close the browser.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tutorial Modal -->
+  <div class="modal-overlay" id="modalTutorial">
+    <div class="modal modal--auth" style="max-width:520px;">
+      <button class="modal__close" id="closeTutorial" aria-label="Close">✕</button>
+      <h2 class="modal__title modal__title--auth">📖 How to Play</h2>
+      <div class="modal__body modal__body--auth" style="text-align:left;">
+        <div class="tutorial-steps">
+          <div class="tutorial-step">
+            <span class="tutorial-icon">🔍</span>
+            <div>
+              <strong>Find Hidden Characters</strong>
+              <p>Look carefully at the image and find all camouflaged characters hidden within. They blend in with the background!</p>
+            </div>
+          </div>
+          <div class="tutorial-step">
+            <span class="tutorial-icon">👆</span>
+            <div>
+              <strong>Tap to Discover</strong>
+              <p>When you spot a character, tap on it! Each successful find earns you 500 points.</p>
+            </div>
+          </div>
+          <div class="tutorial-step">
+            <span class="tutorial-icon">❤️</span>
+            <div>
+              <strong>Watch Your Lives</strong>
+              <p>Wrong taps cost a life. The harder the level, the fewer lives you have. Lose all lives and the game is over!</p>
+            </div>
+          </div>
+          <div class="tutorial-step">
+            <span class="tutorial-icon">⏱️</span>
+            <div>
+              <strong>Beat the Clock</strong>
+              <p>Complete all 5 stages before time runs out. Finish faster for bonus points!</p>
+            </div>
+          </div>
+          <div class="tutorial-step">
+            <span class="tutorial-icon">💡</span>
+            <div>
+              <strong>Need Help? Use Hints!</strong>
+              <p>Stuck? Use the Hint button for a clue about where to look, but it costs 50 points!</p>
+            </div>
+          </div>
+        </div>
+        <button class="btn-auth-submit" id="btnTutorialDone" style="margin-top:24px; width:100%; font-size:22px;">Let's Play! 🎮</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Level Select Modal -->
   <div class="modal-overlay" id="modalLevelSelect">
     <div class="modal modal--level-select">
