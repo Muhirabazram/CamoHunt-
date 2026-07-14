@@ -6,15 +6,15 @@
 
 const GameEngine = (() => {
   // --- Config ---
-  const CLICK_TOLERANCE = 5;
+  const CLICK_TOLERANCE = 8;
   const TOTAL_STAGES = 5;
 
   // --- Level Config (from design docs) ---
   const levelConfig = {
-    easy:     { lives: 5, time: 900, characters: 2 }, // 15 min = 900 sec
-    medium:   { lives: 4, time: 600, characters: 3 }, // 10 min = 600 sec
-    hard:     { lives: 3, time: 420, characters: 4 }, // 7 min = 420 sec
-    extreme:  { lives: 2, time: 300, characters: 5 }  // 5 min = 300 sec
+    easy:    { lives: 5, time: 900, characters: 2, charScore: 500, stageBonus: 200, timePerSec: 1 },
+    medium:  { lives: 4, time: 600, characters: 3, charScore: 750, stageBonus: 400, timePerSec: 2 },
+    hard:    { lives: 3, time: 420, characters: 4, charScore: 1000, stageBonus: 600, timePerSec: 3 },
+    extreme: { lives: 2, time: 300, characters: 5, charScore: 1500, stageBonus: 1000, timePerSec: 5 }
   };
 
   // --- State ---
@@ -446,7 +446,8 @@ const GameEngine = (() => {
         found = true;
 
         // Calculate stage score for this character
-        const charScore = 500;
+        const config = levelConfig[currentLevel.difficulty] || levelConfig.easy;
+        const charScore = config.charScore;
         stageScore += charScore;
         totalStagesScore += charScore;
         score = totalStagesScore; // Update total score
@@ -505,6 +506,12 @@ const GameEngine = (() => {
   function stageComplete() {
     stagesCompleted++;
     gameState = 'stageComplete';
+
+    // Add stage clear bonus
+    const config = levelConfig[currentLevel.difficulty] || levelConfig.easy;
+    const stageBonus = config.stageBonus;
+    score += stageBonus;
+    totalStagesScore += stageBonus;
 
     // Play success sound
     if (typeof AudioManager !== 'undefined') {
@@ -650,10 +657,11 @@ const GameEngine = (() => {
 
     // Add bonuses for winning
     if (won) {
+      const config = levelConfig[currentLevel.difficulty] || levelConfig.easy;
       // Remaining lives bonus: 1 life = 100 points
       const livesBonus = lives * 100;
-      // Remaining time bonus: 1 second = 20 points
-      const timeBonus = timeLeft * 20;
+      // Remaining time bonus: per second by difficulty
+      const timeBonus = timeLeft * config.timePerSec;
       score += livesBonus + timeBonus;
     }
 
@@ -688,9 +696,19 @@ const GameEngine = (() => {
    * Calculate star rating based on score
    */
   function calculateStars(score) {
-    if (score >= 3000) return 3;
-    if (score >= 2000) return 2;
-    if (score >= 1000) return 1;
+    const difficulty = currentLevel ? currentLevel.difficulty : 'easy';
+
+    const thresholds = {
+      easy:    { star1: 6000, star2: 6300, star3: 6700 },
+      medium:  { star1: 13250, star2: 13500, star3: 14000 },
+      hard:    { star1: 23000, star2: 23300, star3: 23650 },
+      extreme: { star1: 42500, star2: 42700, star3: 43100 }
+    };
+
+    const t = thresholds[difficulty] || thresholds.easy;
+    if (score >= t.star3) return 3;
+    if (score >= t.star2) return 2;
+    if (score >= t.star1) return 1;
     return 0;
   }
 
