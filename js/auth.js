@@ -15,6 +15,10 @@ const Auth = (() => {
       if (user && typeof Profile !== 'undefined') {
         Profile.loadUserData(user.uid);
       }
+      // Sync localStorage progress to Firestore on login
+      if (user && typeof Progress !== 'undefined') {
+        Progress.syncToFirestore(user.uid);
+      }
     });
 
     setupEventListeners();

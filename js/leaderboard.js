@@ -75,25 +75,18 @@ const Leaderboard = (() => {
       // Order by score descending
       query = query.orderBy('score', 'desc');
 
-      // Get total count
-      const countSnapshot = await query.get();
-      totalEntries = countSnapshot.size;
-
-      // Apply pagination
-      const offset = (currentPage - 1) * LEADERBOARD_PAGE_SIZE;
-      query = query.offset(offset).limit(LEADERBOARD_PAGE_SIZE);
-
+      // Load all matching docs (Firestore v8 has no .offset())
       const snapshot = await query.get();
-      const entries = [];
+      totalEntries = snapshot.size;
 
+      const allEntries = [];
       snapshot.forEach(doc => {
-        entries.push({
-          id: doc.id,
-          ...doc.data()
-        });
+        allEntries.push({ id: doc.id, ...doc.data() });
       });
 
-      return entries;
+      // Manual pagination in JS
+      const offset = (currentPage - 1) * LEADERBOARD_PAGE_SIZE;
+      return allEntries.slice(offset, offset + LEADERBOARD_PAGE_SIZE);
     } catch (error) {
       console.error('Error fetching leaderboard:', error);
       return [];
@@ -105,9 +98,21 @@ const Leaderboard = (() => {
    */
   async function submitScore(levelId, score, stagesCompleted, timeTaken) {
     const user = typeof Auth !== 'undefined' ? Auth.getCurrentUser() : null;
-    if (!user) return false;
+    if (!user) {
+      console.log('⚠️ Leaderboard: User not logged in, skipping submit');
+      return false;
+    }
 
-    if (!window.fbDb) return false;
+    if (!window.fbDb) {
+      console.log('⚠️ Leaderboard: Firebase not initialized');
+      return false;
+    }
+
+    // Skip jika score 0 dan tidak ada stage selesai
+    if (score <= 0 && stagesCompleted <= 0) {
+      console.log('⚠️ Leaderboard: No meaningful score to submit');
+      return false;
+    }
 
     try {
       // Get user data for display

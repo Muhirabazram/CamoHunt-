@@ -79,7 +79,31 @@ const Settings = (() => {
       birthdayInfo: 'Birthday can only be changed once.',
       optGenderPrefer: 'Prefer not to say',
       optGenderMan: 'Man',
-      optGenderGirl: 'Girl'
+      optGenderGirl: 'Girl',
+
+      // Login Warning Modal
+      waitTitle: '⚠️ Wait!',
+      waitDesc: 'You haven\'t logged in yet! Please log in or create an account first so your game progress, scores, and achievements can be saved to your account.',
+      waitLogin: 'Login',
+      waitSkip: 'Skip',
+      waitNote: 'Note: Progress without an account will be lost when you close the browser.',
+
+      // Tutorial Modal
+      tutorialTitle: '📖 How to Play',
+      tutorialStep1Title: 'Find Hidden Characters',
+      tutorialStep1Desc: 'Look carefully at the image and find all camouflaged characters hidden within. They blend in with the background!',
+      tutorialStep2Title: 'Tap to Discover',
+      tutorialStep2Desc: 'When you spot a character, tap on it! Each successful find earns you 500 points.',
+      tutorialStep3Title: 'Watch Your Lives',
+      tutorialStep3Desc: 'Wrong taps cost a life. The harder the level, the fewer lives you have. Lose all lives and the game is over!',
+      tutorialStep4Title: 'Beat the Clock',
+      tutorialStep4Desc: 'Complete all 5 stages before time runs out. Finish faster for bonus points!',
+      tutorialStep5Title: 'Need Help? Use Hints!',
+      tutorialStep5Desc: 'Stuck? Use the Hint button for a clue about where to look, but it costs 50 points!',
+      tutorialBtn: "Let's Play! 🎮",
+
+      // Level Select Modal
+      levelSelectTitle: 'Select Level'
     },
     id: {
       // Main Menu
@@ -145,7 +169,31 @@ const Settings = (() => {
       birthdayInfo: 'Tanggal lahir hanya bisa diubah satu kali saja.',
       optGenderPrefer: 'Memilih untuk tidak menyebutkan',
       optGenderMan: 'Laki-laki',
-      optGenderGirl: 'Perempuan'
+      optGenderGirl: 'Perempuan',
+
+      // Login Warning Modal
+      waitTitle: '⚠️ Tunggu!',
+      waitDesc: 'Kamu belum masuk! Silakan masuk atau buat akun terlebih dahulu agar kemajuan permainan, skor, dan pencapaianmu bisa disimpan.',
+      waitLogin: 'Masuk',
+      waitSkip: 'Lewati',
+      waitNote: 'Catatan: Kemajuan tanpa akun akan hilang saat kamu menutup browser.',
+
+      // Tutorial Modal
+      tutorialTitle: '📖 Cara Bermain',
+      tutorialStep1Title: 'Temukan Karakter Tersembunyi',
+      tutorialStep1Desc: 'Perhatikan gambar dengan seksama dan temukan semua karakter tersembunyi yang berkamuflase. Mereka menyatu dengan latar belakang!',
+      tutorialStep2Title: 'Ketuk untuk Menemukan',
+      tutorialStep2Desc: 'Ketika kamu melihat karakter, ketuk di atasnya! Setiap penemuan yang berhasil memberimu 500 poin.',
+      tutorialStep3Title: 'Jaga Nyawamu',
+      tutorialStep3Desc: 'Ketukan yang salah mengurangi nyawa. Semakin sulit levelnya, semakin sedikit nyawamu. Kehabisan nyawa = game over!',
+      tutorialStep4Title: 'Kalahkan Waktu',
+      tutorialStep4Desc: 'Selesaikan semua 5 tahap sebelum waktu habis. Selesai lebih cepat untuk poin bonus!',
+      tutorialStep5Title: 'Butuh Bantuan? Gunakan Hint!',
+      tutorialStep5Desc: 'Kesulitan? Gunakan tombol Hint untuk petunjuk tentang di mana mencari, tapi biayanya 50 poin!',
+      tutorialBtn: 'Ayo Main! 🎮',
+
+      // Level Select Modal
+      levelSelectTitle: 'Pilih Level'
     }
   };
 
@@ -286,6 +334,66 @@ const Settings = (() => {
     if (settingsItems[0]) settingsItems[0].querySelector('.setting-item__label').textContent = t.settingsLanguage;
     if (settingsItems[1]) settingsItems[1].querySelector('.setting-item__label').textContent = t.settingsMusic;
     if (settingsItems[2]) settingsItems[2].querySelector('.setting-item__label').textContent = t.settingsSfx;
+
+    // Login Warning Modal
+    const waitTitle = document.querySelector('#modalLoginWarning .modal__title');
+    if (waitTitle) waitTitle.textContent = t.waitTitle;
+    const waitBody = document.querySelector('#modalLoginWarning .modal__body');
+    if (waitBody) {
+      waitBody.innerHTML = `
+        <p style="color:white; font-size:16px; line-height:1.8; margin-bottom:24px;">
+          ${t.waitDesc}
+        </p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-auth-submit" id="btnWarningLogin" style="width:auto; padding:12px 30px; font-size:18px;">${t.waitLogin}</button>
+          <button class="btn-auth-submit" id="btnWarningSkip" style="width:auto; padding:12px 30px; font-size:18px; background:linear-gradient(180deg,#888,#555);">${t.waitSkip}</button>
+        </div>
+        <p style="color:rgba(255,255,255,0.5); font-size:12px; margin-top:16px;">
+          ${t.waitNote}
+        </p>
+      `;
+      const newBtnLogin = document.getElementById('btnWarningLogin');
+      const newBtnSkip = document.getElementById('btnWarningSkip');
+      if (newBtnLogin) newBtnLogin.addEventListener('click', () => {
+        Modals.close('modalLoginWarning');
+        Modals.open('modalSignIn');
+      });
+      if (newBtnSkip) newBtnSkip.addEventListener('click', () => {
+        Modals.close('modalLoginWarning');
+        Modals.open('modalTutorial');
+      });
+    }
+
+    // Tutorial Modal
+    const tutTitle = document.querySelector('#modalTutorial .modal__title');
+    if (tutTitle) tutTitle.textContent = t.tutorialTitle;
+    const tutorialSteps = document.querySelectorAll('#modalTutorial .tutorial-step');
+    if (tutorialSteps[0]) {
+      tutorialSteps[0].querySelector('strong').textContent = t.tutorialStep1Title;
+      tutorialSteps[0].querySelector('p').textContent = t.tutorialStep1Desc;
+    }
+    if (tutorialSteps[1]) {
+      tutorialSteps[1].querySelector('strong').textContent = t.tutorialStep2Title;
+      tutorialSteps[1].querySelector('p').textContent = t.tutorialStep2Desc;
+    }
+    if (tutorialSteps[2]) {
+      tutorialSteps[2].querySelector('strong').textContent = t.tutorialStep3Title;
+      tutorialSteps[2].querySelector('p').textContent = t.tutorialStep3Desc;
+    }
+    if (tutorialSteps[3]) {
+      tutorialSteps[3].querySelector('strong').textContent = t.tutorialStep4Title;
+      tutorialSteps[3].querySelector('p').textContent = t.tutorialStep4Desc;
+    }
+    if (tutorialSteps[4]) {
+      tutorialSteps[4].querySelector('strong').textContent = t.tutorialStep5Title;
+      tutorialSteps[4].querySelector('p').textContent = t.tutorialStep5Desc;
+    }
+    const btnTutorialDone = document.getElementById('btnTutorialDone');
+    if (btnTutorialDone) btnTutorialDone.textContent = t.tutorialBtn;
+
+    // Level Select Modal
+    const lsTitle = document.querySelector('#modalLevelSelect .modal__title');
+    if (lsTitle) lsTitle.textContent = t.levelSelectTitle;
 
     // Update HTML lang attribute
     document.documentElement.lang = lang === 'id' ? 'id' : 'en';

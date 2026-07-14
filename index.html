@@ -574,10 +574,16 @@
           <div class="auth-group">
             <label for="createRoomLevel">Select Level</label>
             <select id="createRoomLevel" class="select-language">
-              <option value="1">🟢 1 - Easy (2 chars, 5 lives)</option>
-              <option value="2">🟡 2 - Medium (3 chars, 4 lives)</option>
-              <option value="3">🔴 3 - Hard (4 chars, 3 lives)</option>
-              <option value="4">💀 4 - Impossible (5 chars, 2 lives)</option>
+              <option value="1">🟢 1 - Playroom (Easy)</option>
+              <option value="2">🟢 2 - Kitchen (Easy)</option>
+              <option value="3">🟡 3 - Forest (Medium)</option>
+              <option value="4">🟡 4 - Beach (Medium)</option>
+              <option value="5">🟡 5 - Night Market (Medium)</option>
+              <option value="6">🔴 6 - City (Hard)</option>
+              <option value="7">🔴 7 - Space Station (Hard)</option>
+              <option value="8">🔴 8 - Underwater (Hard)</option>
+              <option value="9">💀 9 - Volcano (Extreme)</option>
+              <option value="10">💀 10 - Ancient Temple (Extreme)</option>
             </select>
           </div>
           <button type="submit" class="btn-auth-submit">Create Room</button>
@@ -679,6 +685,45 @@
     </div>
   </div>
 
+  <!-- Hint Confirm Modal -->
+  <div class="modal-overlay" id="modalHintConfirm">
+    <div class="modal modal--auth" style="max-width:420px;">
+      <button class="modal__close" id="closeHintConfirm" aria-label="Close">✕</button>
+      <h2 class="modal__title modal__title--auth">💡 Gunakan Hint?</h2>
+      <div class="modal__body modal__body--auth">
+        <p style="color:white; font-size:16px; line-height:1.8; margin-bottom:12px;">
+          Tonton iklan singkat untuk mengungkap lokasi salah satu karakter tersembunyi!
+        </p>
+        <p style="color:rgba(255,255,255,0.5); font-size:13px; margin-bottom:20px;">
+          Biaya: <strong style="color:#ffda5a;">-50 poin</strong>
+        </p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-auth-submit" id="btnHintWatchAd" style="width:auto; padding:12px 30px; font-size:16px;">
+            Tonton Iklan
+          </button>
+          <button class="btn-auth-submit" id="btnHintCancel" style="width:auto; padding:12px 30px; font-size:16px; background:linear-gradient(180deg,#888,#555);">
+            Batal
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fake Ad Modal -->
+  <div class="modal-overlay" id="modalFakeAd">
+    <div class="modal modal--auth" style="max-width:500px; min-height:400px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <div class="fake-ad-container" id="fakeAdContainer">
+        <div class="fake-ad-label">IKLAN</div>
+        <div class="fake-ad-content">
+          <div class="fake-ad-icon">🎮</div>
+          <div class="fake-ad-title">Ini Contoh Iklan</div>
+          <div class="fake-ad-text">Iklan Google Adsense akan muncul di sini</div>
+        </div>
+        <div class="fake-ad-timer" id="fakeAdTimer">Iklan tertutup dalam 5 detik</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Game Screen -->
   <div class="game-screen" id="gameScreen">
     <!-- Game Header -->
@@ -720,8 +765,9 @@
 
     <!-- Game Image Container -->
     <div class="game-image-container" id="gameImageContainer">
-      <img src="" alt="Find the hidden characters!" class="game-image" id="gameImage">
-      <!-- Click effects will be added here -->
+      <div class="game-zoom-wrapper" id="gameZoomWrapper">
+        <img src="" alt="Find the hidden characters!" class="game-image" id="gameImage">
+      </div>
     </div>
 
     <!-- Game Footer -->
@@ -730,8 +776,18 @@
         <span>💡</span>
         <span>Hint</span>
       </button>
-      <button class="btn-game btn-game--pause" id="btnPause">
-        <span>⏸</span>
+      <div class="zoom-controls">
+        <button class="btn-game btn-game--zoom" id="btnZoomOut" title="Zoom Out">
+          <span>🔎−</span>
+        </button>
+        <span class="zoom-level" id="zoomLevel">1.0x</span>
+        <button class="btn-game btn-game--zoom" id="btnZoomIn" title="Zoom In">
+          <span>🔎+</span>
+        </button>
+      </div>
+      <button class="btn-game btn-game--mode" id="btnModeToggle">
+        <span>🔍</span>
+        <span>Cari</span>
       </button>
     </div>
   </div>
@@ -768,6 +824,7 @@
   <script src="js/modals.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/profile.js"></script>
+  <script src="js/progress.js"></script>
   <script src="js/game.js"></script>
   <script src="js/room.js"></script>
   <script src="js/leaderboard.js"></script>

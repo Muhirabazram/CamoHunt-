@@ -11,15 +11,15 @@ const GameEngine = (() => {
 
   // --- Level Config (from design docs) ---
   const levelConfig = {
-    easy:      { lives: 5, time: 900,  characters: 2 }, // 15 min = 900 sec
-    medium:    { lives: 4, time: 600,  characters: 3 }, // 10 min = 600 sec
-    hard:      { lives: 3, time: 420,  characters: 4 }, // 7 min = 420 sec
-    impossible:{ lives: 2, time: 300,  characters: 5 }  // 5 min = 300 sec
+    easy:     { lives: 5, time: 900, characters: 2 }, // 15 min = 900 sec
+    medium:   { lives: 4, time: 600, characters: 3 }, // 10 min = 600 sec
+    hard:     { lives: 3, time: 420, characters: 4 }, // 7 min = 420 sec
+    extreme:  { lives: 2, time: 300, characters: 5 }  // 5 min = 300 sec
   };
 
   // --- State ---
   let currentLevel = null;
-  let gameState = 'idle'; // idle, playing, paused, stageComplete, won, lost
+  let gameState = 'idle'; // idle, playing, stageComplete, won, lost
   let score = 0;
   let lives = 0;
   let maxLives = 0;
@@ -44,7 +44,18 @@ const GameEngine = (() => {
   let stageDisplay = null;
   let foundDisplay = null;
   let hintButton = null;
-  let pauseButton = null;
+
+  // --- Zoom & Pan State ---
+  let zoomLevel = 1;
+  let panX = 0;
+  let panY = 0;
+  let interactionMode = 'find'; // 'find' or 'pan'
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let hasDragged = false;
+  const ZOOM_STEPS = [1, 1.5, 2, 2.5, 3];
+  let zoomIndex = 0;
 
   // --- Level Data ---
   let levels = [];
@@ -52,56 +63,113 @@ const GameEngine = (() => {
   // Default levels with correct structure
   const defaultLevels = [
     {
-      levelId: 1,
-      name: "Playroom",
-      difficulty: "easy",
-      image: "assets/game/images/level-1.jpg",
-      // 5 stages, each with different character positions
+      levelId: 1, name: "Playroom", difficulty: "easy",
+      description: "Find the hidden chameleons in the playroom!",
       stages: [
-        { characters: [{ id: "c1", x: 45, y: 60, size: 5 }, { id: "c2", x: 72, y: 35, size: 4 }] },
-        { characters: [{ id: "c1", x: 30, y: 45, size: 5 }, { id: "c2", x: 65, y: 70, size: 4 }] },
-        { characters: [{ id: "c1", x: 55, y: 55, size: 5 }, { id: "c2", x: 20, y: 30, size: 4 }] },
-        { characters: [{ id: "c1", x: 40, y: 40, size: 5 }, { id: "c2", x: 75, y: 65, size: 4 }] },
-        { characters: [{ id: "c1", x: 60, y: 50, size: 5 }, { id: "c2", x: 35, y: 75, size: 4 }] }
+        { image: "assets/game/images/level-1/stage-1.jpg", characters: [{ id: "c1", x: 45, y: 60, size: 5 }, { id: "c2", x: 72, y: 35, size: 4 }] },
+        { image: "assets/game/images/level-1/stage-2.jpg", characters: [{ id: "c1", x: 30, y: 45, size: 5 }, { id: "c2", x: 65, y: 70, size: 4 }] },
+        { image: "assets/game/images/level-1/stage-3.jpg", characters: [{ id: "c1", x: 55, y: 55, size: 5 }, { id: "c2", x: 20, y: 30, size: 4 }] },
+        { image: "assets/game/images/level-1/stage-4.jpg", characters: [{ id: "c1", x: 40, y: 40, size: 5 }, { id: "c2", x: 75, y: 65, size: 4 }] },
+        { image: "assets/game/images/level-1/stage-5.jpg", characters: [{ id: "c1", x: 60, y: 50, size: 5 }, { id: "c2", x: 35, y: 75, size: 4 }] }
       ]
     },
     {
-      levelId: 2,
-      name: "Forest",
-      difficulty: "medium",
-      image: "assets/game/images/level-2.jpg",
+      levelId: 2, name: "Kitchen", difficulty: "easy",
+      description: "Spot the chameleons hiding among the kitchen items!",
       stages: [
-        { characters: [{ id: "c1", x: 35, y: 45, size: 4 }, { id: "c2", x: 68, y: 72, size: 4 }, { id: "c3", x: 52, y: 28, size: 4 }] },
-        { characters: [{ id: "c1", x: 25, y: 55, size: 4 }, { id: "c2", x: 58, y: 62, size: 4 }, { id: "c3", x: 78, y: 38, size: 4 }] },
-        { characters: [{ id: "c1", x: 45, y: 35, size: 4 }, { id: "c2", x: 30, y: 68, size: 4 }, { id: "c3", x: 65, y: 55, size: 4 }] },
-        { characters: [{ id: "c1", x: 55, y: 42, size: 4 }, { id: "c2", x: 40, y: 75, size: 4 }, { id: "c3", x: 70, y: 30, size: 4 }] },
-        { characters: [{ id: "c1", x: 38, y: 58, size: 4 }, { id: "c2", x: 62, y: 45, size: 4 }, { id: "c3", x: 48, y: 80, size: 4 }] }
+        { image: "assets/game/images/level-2/stage-1.jpg", characters: [{ id: "c1", x: 38, y: 52, size: 5 }, { id: "c2", x: 70, y: 40, size: 4 }] },
+        { image: "assets/game/images/level-2/stage-2.jpg", characters: [{ id: "c1", x: 50, y: 65, size: 5 }, { id: "c2", x: 25, y: 38, size: 4 }] },
+        { image: "assets/game/images/level-2/stage-3.jpg", characters: [{ id: "c1", x: 62, y: 48, size: 5 }, { id: "c2", x: 35, y: 72, size: 4 }] },
+        { image: "assets/game/images/level-2/stage-4.jpg", characters: [{ id: "c1", x: 42, y: 58, size: 5 }, { id: "c2", x: 68, y: 30, size: 4 }] },
+        { image: "assets/game/images/level-2/stage-5.jpg", characters: [{ id: "c1", x: 55, y: 42, size: 5 }, { id: "c2", x: 30, y: 68, size: 4 }] }
       ]
     },
     {
-      levelId: 3,
-      name: "City",
-      difficulty: "hard",
-      image: "assets/game/images/level-3.jpg",
+      levelId: 3, name: "Forest", difficulty: "medium",
+      description: "Explore the forest and find all chameleons!",
       stages: [
-        { characters: [{ id: "c1", x: 42, y: 58, size: 4 }, { id: "c2", x: 75, y: 42, size: 4 }, { id: "c3", x: 25, y: 72, size: 4 }, { id: "c4", x: 58, y: 25, size: 4 }] },
-        { characters: [{ id: "c1", x: 35, y: 48, size: 4 }, { id: "c2", x: 68, y: 55, size: 4 }, { id: "c3", x: 45, y: 68, size: 4 }, { id: "c4", x: 80, y: 35, size: 4 }] },
-        { characters: [{ id: "c1", x: 50, y: 40, size: 4 }, { id: "c2", x: 30, y: 65, size: 4 }, { id: "c3", x: 70, y: 50, size: 4 }, { id: "c4", x: 55, y: 78, size: 4 }] },
-        { characters: [{ id: "c1", x: 38, y: 52, size: 4 }, { id: "c2", x: 62, y: 38, size: 4 }, { id: "c3", x: 48, y: 72, size: 4 }, { id: "c4", x: 78, y: 60, size: 4 }] },
-        { characters: [{ id: "c1", x: 45, y: 45, size: 4 }, { id: "c2", x: 55, y: 62, size: 4 }, { id: "c3", x: 35, y: 78, size: 4 }, { id: "c4", x: 72, y: 28, size: 4 }] }
+        { image: "assets/game/images/level-3/stage-1.jpg", characters: [{ id: "c1", x: 35, y: 45, size: 4 }, { id: "c2", x: 68, y: 72, size: 4 }, { id: "c3", x: 52, y: 28, size: 4 }] },
+        { image: "assets/game/images/level-3/stage-2.jpg", characters: [{ id: "c1", x: 25, y: 55, size: 4 }, { id: "c2", x: 58, y: 62, size: 4 }, { id: "c3", x: 78, y: 38, size: 4 }] },
+        { image: "assets/game/images/level-3/stage-3.jpg", characters: [{ id: "c1", x: 45, y: 35, size: 4 }, { id: "c2", x: 30, y: 68, size: 4 }, { id: "c3", x: 65, y: 55, size: 4 }] },
+        { image: "assets/game/images/level-3/stage-4.jpg", characters: [{ id: "c1", x: 55, y: 42, size: 4 }, { id: "c2", x: 40, y: 75, size: 4 }, { id: "c3", x: 70, y: 30, size: 4 }] },
+        { image: "assets/game/images/level-3/stage-5.jpg", characters: [{ id: "c1", x: 38, y: 58, size: 4 }, { id: "c2", x: 62, y: 45, size: 4 }, { id: "c3", x: 48, y: 80, size: 4 }] }
       ]
     },
     {
-      levelId: 4,
-      name: "Impossible",
-      difficulty: "impossible",
-      image: "assets/game/images/level-4.jpg",
+      levelId: 4, name: "Beach", difficulty: "medium",
+      description: "Search the sandy beach for hidden chameleons!",
       stages: [
-        { characters: [{ id: "c1", x: 32, y: 42, size: 4 }, { id: "c2", x: 58, y: 55, size: 4 }, { id: "c3", x: 75, y: 35, size: 4 }, { id: "c4", x: 45, y: 68, size: 4 }, { id: "c5", x: 62, y: 78, size: 4 }] },
-        { characters: [{ id: "c1", x: 40, y: 38, size: 4 }, { id: "c2", x: 65, y: 48, size: 4 }, { id: "c3", x: 28, y: 62, size: 4 }, { id: "c4", x: 55, y: 72, size: 4 }, { id: "c5", x: 78, y: 58, size: 4 }] },
-        { characters: [{ id: "c1", x: 48, y: 45, size: 4 }, { id: "c2", x: 35, y: 58, size: 4 }, { id: "c3", x: 68, y: 42, size: 4 }, { id: "c4", x: 52, y: 75, size: 4 }, { id: "c5", x: 82, y: 65, size: 4 }] },
-        { characters: [{ id: "c1", x: 42, y: 52, size: 4 }, { id: "c2", x: 58, y: 38, size: 4 }, { id: "c3", x: 35, y: 72, size: 4 }, { id: "c4", x: 72, y: 55, size: 4 }, { id: "c5", x: 55, y: 82, size: 4 }] },
-        { characters: [{ id: "c1", x: 45, y: 42, size: 4 }, { id: "c2", x: 62, y: 55, size: 4 }, { id: "c3", x: 38, y: 68, size: 4 }, { id: "c4", x: 75, y: 45, size: 4 }, { id: "c5", x: 52, y: 78, size: 4 }] }
+        { image: "assets/game/images/level-4/stage-1.jpg", characters: [{ id: "c1", x: 40, y: 50, size: 4 }, { id: "c2", x: 65, y: 35, size: 4 }, { id: "c3", x: 30, y: 70, size: 4 }] },
+        { image: "assets/game/images/level-4/stage-2.jpg", characters: [{ id: "c1", x: 55, y: 60, size: 4 }, { id: "c2", x: 35, y: 40, size: 4 }, { id: "c3", x: 72, y: 55, size: 4 }] },
+        { image: "assets/game/images/level-4/stage-3.jpg", characters: [{ id: "c1", x: 48, y: 42, size: 4 }, { id: "c2", x: 60, y: 68, size: 4 }, { id: "c3", x: 28, y: 52, size: 4 }] },
+        { image: "assets/game/images/level-4/stage-4.jpg", characters: [{ id: "c1", x: 42, y: 58, size: 4 }, { id: "c2", x: 68, y: 42, size: 4 }, { id: "c3", x: 50, y: 75, size: 4 }] },
+        { image: "assets/game/images/level-4/stage-5.jpg", characters: [{ id: "c1", x: 35, y: 48, size: 4 }, { id: "c2", x: 58, y: 55, size: 4 }, { id: "c3", x: 75, y: 38, size: 4 }] }
+      ]
+    },
+    {
+      levelId: 5, name: "Night Market", difficulty: "medium",
+      description: "Find chameleons among the colorful night market stalls!",
+      stages: [
+        { image: "assets/game/images/level-5/stage-1.jpg", characters: [{ id: "c1", x: 45, y: 55, size: 4 }, { id: "c2", x: 70, y: 40, size: 4 }, { id: "c3", x: 30, y: 65, size: 4 }] },
+        { image: "assets/game/images/level-5/stage-2.jpg", characters: [{ id: "c1", x: 55, y: 45, size: 4 }, { id: "c2", x: 35, y: 70, size: 4 }, { id: "c3", x: 65, y: 60, size: 4 }] },
+        { image: "assets/game/images/level-5/stage-3.jpg", characters: [{ id: "c1", x: 40, y: 50, size: 4 }, { id: "c2", x: 60, y: 35, size: 4 }, { id: "c3", x: 50, y: 72, size: 4 }] },
+        { image: "assets/game/images/level-5/stage-4.jpg", characters: [{ id: "c1", x: 50, y: 58, size: 4 }, { id: "c2", x: 30, y: 42, size: 4 }, { id: "c3", x: 72, y: 48, size: 4 }] },
+        { image: "assets/game/images/level-5/stage-5.jpg", characters: [{ id: "c1", x: 38, y: 62, size: 4 }, { id: "c2", x: 58, y: 48, size: 4 }, { id: "c3", x: 75, y: 65, size: 4 }] }
+      ]
+    },
+    {
+      levelId: 6, name: "City", difficulty: "hard",
+      description: "Search the bustling city for hidden chameleons!",
+      stages: [
+        { image: "assets/game/images/level-6/stage-1.jpg", characters: [{ id: "c1", x: 42, y: 58, size: 4 }, { id: "c2", x: 75, y: 42, size: 4 }, { id: "c3", x: 25, y: 72, size: 4 }, { id: "c4", x: 58, y: 25, size: 4 }] },
+        { image: "assets/game/images/level-6/stage-2.jpg", characters: [{ id: "c1", x: 35, y: 48, size: 4 }, { id: "c2", x: 68, y: 55, size: 4 }, { id: "c3", x: 45, y: 68, size: 4 }, { id: "c4", x: 80, y: 35, size: 4 }] },
+        { image: "assets/game/images/level-6/stage-3.jpg", characters: [{ id: "c1", x: 50, y: 40, size: 4 }, { id: "c2", x: 30, y: 65, size: 4 }, { id: "c3", x: 70, y: 50, size: 4 }, { id: "c4", x: 55, y: 78, size: 4 }] },
+        { image: "assets/game/images/level-6/stage-4.jpg", characters: [{ id: "c1", x: 38, y: 52, size: 4 }, { id: "c2", x: 62, y: 38, size: 4 }, { id: "c3", x: 48, y: 72, size: 4 }, { id: "c4", x: 78, y: 60, size: 4 }] },
+        { image: "assets/game/images/level-6/stage-5.jpg", characters: [{ id: "c1", x: 45, y: 45, size: 4 }, { id: "c2", x: 55, y: 62, size: 4 }, { id: "c3", x: 35, y: 78, size: 4 }, { id: "c4", x: 72, y: 28, size: 4 }] }
+      ]
+    },
+    {
+      levelId: 7, name: "Space Station", difficulty: "hard",
+      description: "Track down chameleons aboard the space station!",
+      stages: [
+        { image: "assets/game/images/level-7/stage-1.jpg", characters: [{ id: "c1", x: 48, y: 55, size: 4 }, { id: "c2", x: 30, y: 40, size: 4 }, { id: "c3", x: 72, y: 62, size: 4 }, { id: "c4", x: 55, y: 30, size: 4 }] },
+        { image: "assets/game/images/level-7/stage-2.jpg", characters: [{ id: "c1", x: 40, y: 65, size: 4 }, { id: "c2", x: 62, y: 45, size: 4 }, { id: "c3", x: 28, y: 52, size: 4 }, { id: "c4", x: 75, y: 38, size: 4 }] },
+        { image: "assets/game/images/level-7/stage-3.jpg", characters: [{ id: "c1", x: 55, y: 50, size: 4 }, { id: "c2", x: 35, y: 58, size: 4 }, { id: "c3", x: 68, y: 72, size: 4 }, { id: "c4", x: 48, y: 35, size: 4 }] },
+        { image: "assets/game/images/level-7/stage-4.jpg", characters: [{ id: "c1", x: 42, y: 48, size: 4 }, { id: "c2", x: 65, y: 58, size: 4 }, { id: "c3", x: 38, y: 72, size: 4 }, { id: "c4", x: 78, y: 42, size: 4 }] },
+        { image: "assets/game/images/level-7/stage-5.jpg", characters: [{ id: "c1", x: 50, y: 42, size: 4 }, { id: "c2", x: 30, y: 55, size: 4 }, { id: "c3", x: 70, y: 48, size: 4 }, { id: "c4", x: 58, y: 68, size: 4 }] }
+      ]
+    },
+    {
+      levelId: 8, name: "Underwater", difficulty: "hard",
+      description: "Dive deep and discover chameleons among the coral!",
+      stages: [
+        { image: "assets/game/images/level-8/stage-1.jpg", characters: [{ id: "c1", x: 45, y: 60, size: 4 }, { id: "c2", x: 70, y: 35, size: 4 }, { id: "c3", x: 25, y: 50, size: 4 }, { id: "c4", x: 60, y: 75, size: 4 }] },
+        { image: "assets/game/images/level-8/stage-2.jpg", characters: [{ id: "c1", x: 38, y: 45, size: 4 }, { id: "c2", x: 62, y: 62, size: 4 }, { id: "c3", x: 48, y: 30, size: 4 }, { id: "c4", x: 75, y: 55, size: 4 }] },
+        { image: "assets/game/images/level-8/stage-3.jpg", characters: [{ id: "c1", x: 52, y: 52, size: 4 }, { id: "c2", x: 32, y: 65, size: 4 }, { id: "c3", x: 68, y: 40, size: 4 }, { id: "c4", x: 45, y: 78, size: 4 }] },
+        { image: "assets/game/images/level-8/stage-4.jpg", characters: [{ id: "c1", x: 40, y: 55, size: 4 }, { id: "c2", x: 65, y: 42, size: 4 }, { id: "c3", x: 30, y: 70, size: 4 }, { id: "c4", x: 72, y: 60, size: 4 }] },
+        { image: "assets/game/images/level-8/stage-5.jpg", characters: [{ id: "c1", x: 55, y: 45, size: 4 }, { id: "c2", x: 35, y: 58, size: 4 }, { id: "c3", x: 68, y: 70, size: 4 }, { id: "c4", x: 50, y: 35, size: 4 }] }
+      ]
+    },
+    {
+      levelId: 9, name: "Volcano", difficulty: "extreme",
+      description: "Brave the volcanic terrain to find elusive chameleons!",
+      stages: [
+        { image: "assets/game/images/level-9/stage-1.jpg", characters: [{ id: "c1", x: 32, y: 42, size: 4 }, { id: "c2", x: 58, y: 55, size: 4 }, { id: "c3", x: 75, y: 35, size: 4 }, { id: "c4", x: 45, y: 68, size: 4 }, { id: "c5", x: 62, y: 78, size: 4 }] },
+        { image: "assets/game/images/level-9/stage-2.jpg", characters: [{ id: "c1", x: 40, y: 38, size: 4 }, { id: "c2", x: 65, y: 48, size: 4 }, { id: "c3", x: 28, y: 62, size: 4 }, { id: "c4", x: 55, y: 72, size: 4 }, { id: "c5", x: 78, y: 58, size: 4 }] },
+        { image: "assets/game/images/level-9/stage-3.jpg", characters: [{ id: "c1", x: 48, y: 45, size: 4 }, { id: "c2", x: 35, y: 58, size: 4 }, { id: "c3", x: 68, y: 42, size: 4 }, { id: "c4", x: 52, y: 75, size: 4 }, { id: "c5", x: 82, y: 65, size: 4 }] },
+        { image: "assets/game/images/level-9/stage-4.jpg", characters: [{ id: "c1", x: 42, y: 52, size: 4 }, { id: "c2", x: 58, y: 38, size: 4 }, { id: "c3", x: 35, y: 72, size: 4 }, { id: "c4", x: 72, y: 55, size: 4 }, { id: "c5", x: 55, y: 82, size: 4 }] },
+        { image: "assets/game/images/level-9/stage-5.jpg", characters: [{ id: "c1", x: 45, y: 42, size: 4 }, { id: "c2", x: 62, y: 55, size: 4 }, { id: "c3", x: 38, y: 68, size: 4 }, { id: "c4", x: 75, y: 45, size: 4 }, { id: "c5", x: 52, y: 78, size: 4 }] }
+      ]
+    },
+    {
+      levelId: 10, name: "Ancient Temple", difficulty: "extreme",
+      description: "Explore the ancient temple ruins for the rarest chameleons!",
+      stages: [
+        { image: "assets/game/images/level-10/stage-1.jpg", characters: [{ id: "c1", x: 35, y: 48, size: 4 }, { id: "c2", x: 60, y: 55, size: 4 }, { id: "c3", x: 42, y: 70, size: 4 }, { id: "c4", x: 75, y: 40, size: 4 }, { id: "c5", x: 55, y: 80, size: 4 }] },
+        { image: "assets/game/images/level-10/stage-2.jpg", characters: [{ id: "c1", x: 45, y: 42, size: 4 }, { id: "c2", x: 30, y: 58, size: 4 }, { id: "c3", x: 68, y: 48, size: 4 }, { id: "c4", x: 52, y: 65, size: 4 }, { id: "c5", x: 78, y: 72, size: 4 }] },
+        { image: "assets/game/images/level-10/stage-3.jpg", characters: [{ id: "c1", x: 38, y: 55, size: 4 }, { id: "c2", x: 55, y: 40, size: 4 }, { id: "c3", x: 72, y: 62, size: 4 }, { id: "c4", x: 42, y: 75, size: 4 }, { id: "c5", x: 65, y: 35, size: 4 }] },
+        { image: "assets/game/images/level-10/stage-4.jpg", characters: [{ id: "c1", x: 48, y: 50, size: 4 }, { id: "c2", x: 32, y: 65, size: 4 }, { id: "c3", x: 68, y: 45, size: 4 }, { id: "c4", x: 55, y: 72, size: 4 }, { id: "c5", x: 80, y: 55, size: 4 }] },
+        { image: "assets/game/images/level-10/stage-5.jpg", characters: [{ id: "c1", x: 42, y: 45, size: 4 }, { id: "c2", x: 58, y: 60, size: 4 }, { id: "c3", x: 35, y: 72, size: 4 }, { id: "c4", x: 72, y: 38, size: 4 }, { id: "c5", x: 50, y: 82, size: 4 }] }
       ]
     }
   ];
@@ -141,7 +209,6 @@ const GameEngine = (() => {
     stageDisplay = document.getElementById('gameStage');
     foundDisplay = document.getElementById('gameFound');
     hintButton = document.getElementById('btnHint');
-    pauseButton = document.getElementById('btnPause');
   }
 
   /**
@@ -173,6 +240,9 @@ const GameEngine = (() => {
     totalTimeTaken = 0;
     gameState = 'idle';
 
+    // Reset zoom when loading a new level
+    resetZoom();
+
     // Sembunyikan result screen jika masih aktif
     const resultScreen = document.getElementById('gameResult');
     if (resultScreen) resultScreen.classList.remove('active');
@@ -189,14 +259,12 @@ const GameEngine = (() => {
   function updateLevelUI() {
     const gameLevelName = document.getElementById('gameLevelName');
     const gameDifficulty = document.getElementById('gameDifficulty');
-    const gameImageEl = document.getElementById('gameImage');
 
     if (gameLevelName) gameLevelName.textContent = currentLevel.name;
     if (gameDifficulty) {
       const diffText = currentLevel.difficulty.charAt(0).toUpperCase() + currentLevel.difficulty.slice(1);
       gameDifficulty.textContent = diffText;
     }
-    if (gameImageEl) gameImageEl.src = currentLevel.image;
   }
 
   /**
@@ -210,9 +278,9 @@ const GameEngine = (() => {
     if (resultScreen) resultScreen.classList.remove('active');
 
     // Hapus karakter lama
-    const container = document.getElementById('gameImageContainer');
-    if (container) {
-      container.querySelectorAll('.game-character').forEach(el => el.remove());
+    const wrapper = document.getElementById('gameZoomWrapper');
+    if (wrapper) {
+      wrapper.querySelectorAll('.game-character').forEach(el => el.remove());
     }
 
     gameState = 'playing';
@@ -244,10 +312,19 @@ const GameEngine = (() => {
       return;
     }
 
+    // Load stage-specific image
+    const gameImageEl = document.getElementById('gameImage');
+    if (gameImageEl && stageData.image) {
+      gameImageEl.src = stageData.image;
+    }
+
     foundCharacters = [];
     totalCharacters = stageData.characters.length;
     stageScore = 0;
     gameState = 'playing';
+
+    // Reset zoom when starting a new stage
+    resetZoom();
 
     updateUI();
 
@@ -261,11 +338,11 @@ const GameEngine = (() => {
    * Render karakter placeholder di layar game
    */
   function renderCharacters() {
-    const container = document.getElementById('gameImageContainer');
-    if (!container) return;
+    const wrapper = document.getElementById('gameZoomWrapper');
+    if (!wrapper) return;
 
     // Hapus karakter lama
-    container.querySelectorAll('.game-character').forEach(el => el.remove());
+    wrapper.querySelectorAll('.game-character').forEach(el => el.remove());
 
     // Ambil data stage saat ini
     const stageData = currentLevel.stages[currentStage - 1];
@@ -286,7 +363,7 @@ const GameEngine = (() => {
       const charType = index % 2 === 0 ? 'meccha' : 'blocky';
       charEl.classList.add(`game-character--${charType}`);
 
-      container.appendChild(charEl);
+      wrapper.appendChild(charEl);
     });
   }
 
@@ -320,41 +397,38 @@ const GameEngine = (() => {
   }
 
   /**
-   * Pause the game
-   */
-  function pauseGame() {
-    if (gameState !== 'playing') return;
-    gameState = 'paused';
-    if (typeof AudioManager !== 'undefined') {
-      AudioManager.pause();
-    }
-  }
-
-  /**
-   * Resume the game
-   */
-  function resumeGame() {
-    if (gameState !== 'paused') return;
-    gameState = 'playing';
-    if (typeof AudioManager !== 'undefined') {
-      AudioManager.resume();
-    }
-  }
-
-  /**
    * Handle click on game image
    */
   function handleGameClick(e) {
     if (gameState !== 'playing') return;
     if (!currentLevel) return;
 
+    // Skip click detection if we just finished dragging
+    if (hasDragged) {
+      hasDragged = false;
+      return;
+    }
+
     // Gunakan container sebagai referensi agar koordinat sinkron dengan karakter
     const container = document.getElementById('gameImageContainer');
     if (!container) return;
 
     const rect = container.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+    // Adjust coordinates for zoom and pan
+    let x, y;
+    if (zoomLevel > 1) {
+      // Convert screen coordinates to original image coordinates
+      const screenX = e.clientX - rect.left - rect.width / 2;
+      const screenY = e.clientY - rect.top - rect.height / 2;
+      const imgX = (screenX / zoomLevel) + rect.width / 2 - panX / zoomLevel;
+      const imgY = (screenY / zoomLevel) + rect.height / 2 - panY / zoomLevel;
+      x = (imgX / rect.width) * 100;
+      y = (imgY / rect.height) * 100;
+    } else {
+      x = ((e.clientX - rect.left) / rect.width) * 100;
+      y = ((e.clientY - rect.top) / rect.height) * 100;
+    }
 
     // Get current stage characters
     const stageData = currentLevel.stages[currentStage - 1];
@@ -588,7 +662,20 @@ const GameEngine = (() => {
 
     // Submit score to leaderboard (if logged in)
     if (typeof Leaderboard !== 'undefined') {
-      Leaderboard.submitScore(currentLevel.levelId, score, stagesCompleted, totalTimeTaken);
+      Leaderboard.submitScore(currentLevel.levelId, score, stagesCompleted, totalTimeTaken).then(success => {
+        console.log('🏆 Leaderboard submit:', success ? 'SUCCESS' : 'FAILED', '| Level:', currentLevel.levelId, '| Score:', score, '| Stages:', stagesCompleted);
+      });
+    }
+
+    // Save level progress
+    if (typeof Progress !== 'undefined') {
+      Progress.saveLevelProgress(currentLevel.levelId, stars, score);
+
+      // Sync to Firestore if logged in
+      const user = (typeof Auth !== 'undefined' && Auth.getCurrentUser) ? Auth.getCurrentUser() : null;
+      if (user) {
+        Progress.syncToFirestore(user.uid);
+      }
     }
 
     // Show result
@@ -732,9 +819,9 @@ const GameEngine = (() => {
     if (resultScreen) resultScreen.classList.remove('active');
 
     // Hapus semua karakter placeholder
-    const container = document.getElementById('gameImageContainer');
-    if (container) {
-      container.querySelectorAll('.game-character').forEach(el => el.remove());
+    const wrapper = document.getElementById('gameZoomWrapper');
+    if (wrapper) {
+      wrapper.querySelectorAll('.game-character').forEach(el => el.remove());
     }
   }
 
@@ -744,7 +831,7 @@ const GameEngine = (() => {
   function backToLevelSelect() {
     resetGame();
     if (typeof Modals !== 'undefined') {
-      Modals.open('modalLevelSelect');
+      Modals.openLevelSelect();
     }
   }
 
@@ -794,29 +881,193 @@ const GameEngine = (() => {
       gameContainer.addEventListener('click', handleGameClick);
     }
 
-    // Pause button
-    if (pauseButton) {
-      pauseButton.addEventListener('click', () => {
-        if (gameState === 'playing') {
-          pauseGame();
-          pauseButton.textContent = '▶';
-        } else if (gameState === 'paused') {
-          resumeGame();
-          pauseButton.textContent = '⏸';
-        }
-      });
-    }
-
     // Hint button
     if (hintButton) {
       hintButton.addEventListener('click', useHint);
     }
 
+    // Zoom & Pan controls
+    initZoomPan();
+
     console.log('🎮 Game Engine initialized');
   }
 
   /**
-   * Use a hint (optional feature)
+   * Initialize zoom, pan, and mode toggle functionality
+   */
+  function initZoomPan() {
+    const btnZoomIn = document.getElementById('btnZoomIn');
+    const btnZoomOut = document.getElementById('btnZoomOut');
+    const btnModeToggle = document.getElementById('btnModeToggle');
+    const gameContainer = document.getElementById('gameImageContainer');
+    const gameImageEl = document.getElementById('gameImage');
+
+    // Zoom In
+    if (btnZoomIn) {
+      btnZoomIn.addEventListener('click', () => {
+        if (zoomIndex < ZOOM_STEPS.length - 1) {
+          zoomIndex++;
+          zoomLevel = ZOOM_STEPS[zoomIndex];
+          updateZoom();
+        }
+      });
+    }
+
+    // Zoom Out
+    if (btnZoomOut) {
+      btnZoomOut.addEventListener('click', () => {
+        if (zoomIndex > 0) {
+          zoomIndex--;
+          zoomLevel = ZOOM_STEPS[zoomIndex];
+          updateZoom();
+        }
+      });
+    }
+
+    // Mode Toggle
+    if (btnModeToggle) {
+      btnModeToggle.addEventListener('click', () => {
+        if (interactionMode === 'find') {
+          interactionMode = 'pan';
+          btnModeToggle.innerHTML = '<span>✋</span><span>Geser</span>';
+          btnModeToggle.classList.add('mode--pan');
+        } else {
+          interactionMode = 'find';
+          btnModeToggle.innerHTML = '<span>🔍</span><span>Cari</span>';
+          btnModeToggle.classList.remove('mode--pan');
+        }
+        updateZoom();
+      });
+    }
+
+    // Pan - Mouse events
+    if (gameContainer) {
+      gameContainer.addEventListener('mousedown', (e) => {
+        if (interactionMode !== 'pan' || zoomLevel <= 1) return;
+        isDragging = true;
+        hasDragged = false;
+        dragStartX = e.clientX - panX;
+        dragStartY = e.clientY - panY;
+        if (gameImageEl) gameImageEl.style.cursor = 'grabbing';
+        e.preventDefault();
+      });
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      hasDragged = true;
+      panX = e.clientX - dragStartX;
+      panY = e.clientY - dragStartY;
+
+      // Clamp pan values based on zoom level
+      const maxPan = (zoomLevel - 1) * 200;
+      panX = Math.max(-maxPan, Math.min(maxPan, panX));
+      panY = Math.max(-maxPan, Math.min(maxPan, panY));
+
+      updateZoom();
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        if (gameImageEl) {
+          gameImageEl.style.cursor = interactionMode === 'pan' && zoomLevel > 1 ? 'grab' : 'crosshair';
+        }
+      }
+    });
+
+    // Pan - Touch events (mobile)
+    if (gameContainer) {
+      gameContainer.addEventListener('touchstart', (e) => {
+        if (interactionMode !== 'pan' || zoomLevel <= 1) return;
+        if (e.touches.length === 1) {
+          isDragging = true;
+          hasDragged = false;
+          dragStartX = e.touches[0].clientX - panX;
+          dragStartY = e.touches[0].clientY - panY;
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      gameContainer.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length !== 1) return;
+        hasDragged = true;
+        panX = e.touches[0].clientX - dragStartX;
+        panY = e.touches[0].clientY - dragStartY;
+
+        const maxPan = (zoomLevel - 1) * 200;
+        panX = Math.max(-maxPan, Math.min(maxPan, panX));
+        panY = Math.max(-maxPan, Math.min(maxPan, panY));
+
+        updateZoom();
+        e.preventDefault();
+      }, { passive: false });
+
+      gameContainer.addEventListener('touchend', () => {
+        isDragging = false;
+      });
+    }
+  }
+
+  /**
+   * Update zoom and pan transforms on the wrapper (image + characters move together)
+   */
+  function updateZoom() {
+    const wrapper = document.getElementById('gameZoomWrapper');
+    if (!wrapper) return;
+
+    if (zoomLevel === 1) {
+      panX = 0;
+      panY = 0;
+      wrapper.style.transform = '';
+    } else {
+      wrapper.style.transform = `scale(${zoomLevel}) translate(${panX / zoomLevel}px, ${panY / zoomLevel}px)`;
+    }
+    wrapper.style.transformOrigin = 'center center';
+    wrapper.style.transition = 'transform 0.2s ease';
+
+    // Update cursor on image based on mode
+    const img = document.getElementById('gameImage');
+    if (img) {
+      if (zoomLevel === 1) {
+        img.style.cursor = 'crosshair';
+      } else {
+        img.style.cursor = interactionMode === 'pan' ? 'grab' : 'crosshair';
+      }
+    }
+
+    // Update zoom level display
+    const zoomDisplay = document.getElementById('zoomLevel');
+    if (zoomDisplay) zoomDisplay.textContent = `${zoomLevel}x`;
+
+    // Update zoom button states
+    const btnZoomIn = document.getElementById('btnZoomIn');
+    const btnZoomOut = document.getElementById('btnZoomOut');
+    if (btnZoomIn) btnZoomIn.disabled = zoomIndex >= ZOOM_STEPS.length - 1;
+    if (btnZoomOut) btnZoomOut.disabled = zoomIndex <= 0;
+  }
+
+  /**
+   * Reset zoom and pan state
+   */
+  function resetZoom() {
+    zoomLevel = 1;
+    zoomIndex = 0;
+    panX = 0;
+    panY = 0;
+    interactionMode = 'find';
+
+    const btnModeToggle = document.getElementById('btnModeToggle');
+    if (btnModeToggle) {
+      btnModeToggle.innerHTML = '<span>🔍</span><span>Cari</span>';
+      btnModeToggle.classList.remove('mode--pan');
+    }
+
+    updateZoom();
+  }
+
+  /**
+   * Use a hint — shows confirmation modal, then fake ad, then reveals a character
    */
   function useHint() {
     if (gameState !== 'playing') return;
@@ -827,35 +1078,99 @@ const GameEngine = (() => {
 
     // Find first unfound character
     const unfound = stageData.characters.find(c => !foundCharacters.includes(c.id));
-    if (!unfound) return;
+    if (!unfound) {
+      if (typeof Modals !== 'undefined') Modals.showToast('Semua karakter sudah ditemukan!');
+      return;
+    }
 
+    // Show confirmation modal
+    if (typeof Modals !== 'undefined') {
+      Modals.open('modalHintConfirm');
+    }
+
+    // Wire up Watch Ad button
+    const btnWatchAd = document.getElementById('btnHintWatchAd');
+    const btnCancel = document.getElementById('btnHintCancel');
+
+    // Clone to avoid stacking duplicate listeners on re-use
+    const btnWatchAdClone = btnWatchAd.cloneNode(true);
+    btnWatchAd.parentNode.replaceChild(btnWatchAdClone, btnWatchAd);
+
+    const btnCancelClone = btnCancel.cloneNode(true);
+    btnCancel.parentNode.replaceChild(btnCancelClone, btnCancel);
+
+    btnWatchAdClone.addEventListener('click', () => {
+      if (typeof Modals !== 'undefined') Modals.close('modalHintConfirm');
+      showFakeAd(unfound);
+    });
+
+    btnCancelClone.addEventListener('click', () => {
+      if (typeof Modals !== 'undefined') Modals.close('modalHintConfirm');
+    });
+  }
+
+  /**
+   * Show fake ad placeholder for 5 seconds, then reveal the hint character
+   */
+  function showFakeAd(unfoundCharacter) {
+    if (typeof Modals !== 'undefined') Modals.open('modalFakeAd');
+
+    let countdown = 5;
+    const timerEl = document.getElementById('fakeAdTimer');
+    if (timerEl) timerEl.textContent = `Iklan tertutup dalam ${countdown} detik`;
+
+    const interval = setInterval(() => {
+      countdown--;
+      if (timerEl) timerEl.textContent = `Iklan tertutup dalam ${countdown} detik`;
+
+      if (countdown <= 0) {
+        clearInterval(interval);
+        if (typeof Modals !== 'undefined') Modals.close('modalFakeAd');
+        revealHintCharacter(unfoundCharacter);
+      }
+    }, 1000);
+  }
+
+  /**
+   * Reveal a hidden character by increasing its opacity temporarily
+   */
+  function revealHintCharacter(unfoundCharacter) {
     // Deduct score for hint
     score = Math.max(0, score - 50);
     totalStagesScore = Math.max(0, totalStagesScore - 50);
 
-    // Show hint
-    const hints = [
-      'Try looking near the center...',
-      'Check the corners...',
-      'Look for something unusual...',
-      'Search the shadows...',
-      'Focus on patterns...'
-    ];
-    const hint = hints[Math.floor(Math.random() * hints.length)];
+    // Find the DOM element for this character
+    const charEl = document.querySelector(`[data-char-id="${unfoundCharacter.id}"]`);
 
-    if (typeof Modals !== 'undefined') {
-      Modals.showToast(`💡 ${hint}`);
+    if (charEl) {
+      // Force high opacity and add glow effect — overrides difficulty class via inline styles
+      charEl.style.opacity = '0.9';
+      charEl.style.filter = 'brightness(1.5)';
+      charEl.style.mixBlendMode = 'normal';
+      charEl.style.zIndex = '10';
+      charEl.classList.add('hint-revealed');
+
+      // Remove hint effect after 4 seconds
+      setTimeout(() => {
+        charEl.style.opacity = '';
+        charEl.style.filter = '';
+        charEl.style.mixBlendMode = '';
+        charEl.style.zIndex = '';
+        charEl.classList.remove('hint-revealed');
+      }, 4000);
     }
 
     updateUI();
+
+    if (typeof Modals !== 'undefined') {
+      Modals.showToast('💡 Hint aktif! Perhatikan baik-baik selama 4 detik...');
+    }
   }
 
   return {
     init,
     loadLevel,
     startGame,
-    pauseGame,
-    resumeGame,
     resetGame,
     backToLevelSelect,
     getLevels,

@@ -4,56 +4,130 @@
       "levelId": 1,
       "name": "Playroom",
       "difficulty": "easy",
-      "image": "assets/game/images/level-1.jpg",
       "description": "Find the hidden chameleons in the playroom!",
       "stages": [
-        { "characters": [{ "id": "c1", "x": 45, "y": 60, "size": 5 }, { "id": "c2", "x": 72, "y": 35, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 30, "y": 45, "size": 5 }, { "id": "c2", "x": 65, "y": 70, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 55, "y": 55, "size": 5 }, { "id": "c2", "x": 20, "y": 30, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 40, "y": 40, "size": 5 }, { "id": "c2", "x": 75, "y": 65, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 60, "y": 50, "size": 5 }, { "id": "c2", "x": 35, "y": 75, "size": 4 }] }
+        { "image": "assets/game/images/level-1/stage-1.jpg", "characters": [{ "id": "c1", "x": 45, "y": 60, "size": 5 }, { "id": "c2", "x": 72, "y": 35, "size": 4 }] },
+        { "image": "assets/game/images/level-1/stage-2.jpg", "characters": [{ "id": "c1", "x": 30, "y": 45, "size": 5 }, { "id": "c2", "x": 65, "y": 70, "size": 4 }] },
+        { "image": "assets/game/images/level-1/stage-3.jpg", "characters": [{ "id": "c1", "x": 55, "y": 55, "size": 5 }, { "id": "c2", "x": 20, "y": 30, "size": 4 }] },
+        { "image": "assets/game/images/level-1/stage-4.jpg", "characters": [{ "id": "c1", "x": 40, "y": 40, "size": 5 }, { "id": "c2", "x": 75, "y": 65, "size": 4 }] },
+        { "image": "assets/game/images/level-1/stage-5.jpg", "characters": [{ "id": "c1", "x": 60, "y": 50, "size": 5 }, { "id": "c2", "x": 35, "y": 75, "size": 4 }] }
       ]
     },
     {
       "levelId": 2,
-      "name": "Forest",
-      "difficulty": "medium",
-      "image": "assets/game/images/level-2.jpg",
-      "description": "Explore the forest and find all chameleons!",
+      "name": "Kitchen",
+      "difficulty": "easy",
+      "description": "Spot the chameleons hiding among the kitchen items!",
       "stages": [
-        { "characters": [{ "id": "c1", "x": 35, "y": 45, "size": 4 }, { "id": "c2", "x": 68, "y": 72, "size": 4 }, { "id": "c3", "x": 52, "y": 28, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 25, "y": 55, "size": 4 }, { "id": "c2", "x": 58, "y": 62, "size": 4 }, { "id": "c3", "x": 78, "y": 38, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 45, "y": 35, "size": 4 }, { "id": "c2", "x": 30, "y": 68, "size": 4 }, { "id": "c3", "x": 65, "y": 55, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 55, "y": 42, "size": 4 }, { "id": "c2", "x": 40, "y": 75, "size": 4 }, { "id": "c3", "x": 70, "y": 30, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 38, "y": 58, "size": 4 }, { "id": "c2", "x": 62, "y": 45, "size": 4 }, { "id": "c3", "x": 48, "y": 80, "size": 4 }] }
+        { "image": "assets/game/images/level-2/stage-1.jpg", "characters": [{ "id": "c1", "x": 38, "y": 52, "size": 5 }, { "id": "c2", "x": 70, "y": 40, "size": 4 }] },
+        { "image": "assets/game/images/level-2/stage-2.jpg", "characters": [{ "id": "c1", "x": 50, "y": 65, "size": 5 }, { "id": "c2", "x": 25, "y": 38, "size": 4 }] },
+        { "image": "assets/game/images/level-2/stage-3.jpg", "characters": [{ "id": "c1", "x": 62, "y": 48, "size": 5 }, { "id": "c2", "x": 35, "y": 72, "size": 4 }] },
+        { "image": "assets/game/images/level-2/stage-4.jpg", "characters": [{ "id": "c1", "x": 42, "y": 58, "size": 5 }, { "id": "c2", "x": 68, "y": 30, "size": 4 }] },
+        { "image": "assets/game/images/level-2/stage-5.jpg", "characters": [{ "id": "c1", "x": 55, "y": 42, "size": 5 }, { "id": "c2", "x": 30, "y": 68, "size": 4 }] }
       ]
     },
     {
       "levelId": 3,
-      "name": "City",
-      "difficulty": "hard",
-      "image": "assets/game/images/level-3.jpg",
-      "description": "Search the city for hidden chameleons!",
+      "name": "Forest",
+      "difficulty": "medium",
+      "description": "Explore the forest and find all chameleons!",
       "stages": [
-        { "characters": [{ "id": "c1", "x": 42, "y": 58, "size": 4 }, { "id": "c2", "x": 75, "y": 42, "size": 4 }, { "id": "c3", "x": 25, "y": 72, "size": 4 }, { "id": "c4", "x": 58, "y": 25, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 35, "y": 48, "size": 4 }, { "id": "c2", "x": 68, "y": 55, "size": 4 }, { "id": "c3", "x": 45, "y": 68, "size": 4 }, { "id": "c4", "x": 80, "y": 35, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 50, "y": 40, "size": 4 }, { "id": "c2", "x": 30, "y": 65, "size": 4 }, { "id": "c3", "x": 70, "y": 50, "size": 4 }, { "id": "c4", "x": 55, "y": 78, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 38, "y": 52, "size": 4 }, { "id": "c2", "x": 62, "y": 38, "size": 4 }, { "id": "c3", "x": 48, "y": 72, "size": 4 }, { "id": "c4", "x": 78, "y": 60, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 45, "y": 45, "size": 4 }, { "id": "c2", "x": 55, "y": 62, "size": 4 }, { "id": "c3", "x": 35, "y": 78, "size": 4 }, { "id": "c4", "x": 72, "y": 28, "size": 4 }] }
+        { "image": "assets/game/images/level-3/stage-1.jpg", "characters": [{ "id": "c1", "x": 35, "y": 45, "size": 4 }, { "id": "c2", "x": 68, "y": 72, "size": 4 }, { "id": "c3", "x": 52, "y": 28, "size": 4 }] },
+        { "image": "assets/game/images/level-3/stage-2.jpg", "characters": [{ "id": "c1", "x": 25, "y": 55, "size": 4 }, { "id": "c2", "x": 58, "y": 62, "size": 4 }, { "id": "c3", "x": 78, "y": 38, "size": 4 }] },
+        { "image": "assets/game/images/level-3/stage-3.jpg", "characters": [{ "id": "c1", "x": 45, "y": 35, "size": 4 }, { "id": "c2", "x": 30, "y": 68, "size": 4 }, { "id": "c3", "x": 65, "y": 55, "size": 4 }] },
+        { "image": "assets/game/images/level-3/stage-4.jpg", "characters": [{ "id": "c1", "x": 55, "y": 42, "size": 4 }, { "id": "c2", "x": 40, "y": 75, "size": 4 }, { "id": "c3", "x": 70, "y": 30, "size": 4 }] },
+        { "image": "assets/game/images/level-3/stage-5.jpg", "characters": [{ "id": "c1", "x": 38, "y": 58, "size": 4 }, { "id": "c2", "x": 62, "y": 45, "size": 4 }, { "id": "c3", "x": 48, "y": 80, "size": 4 }] }
       ]
     },
     {
       "levelId": 4,
-      "name": "Impossible",
-      "difficulty": "impossible",
-      "image": "assets/game/images/level-4.jpg",
-      "description": "Can you find all 5 chameleons? Good luck!",
+      "name": "Beach",
+      "difficulty": "medium",
+      "description": "Search the sandy beach for hidden chameleons!",
       "stages": [
-        { "characters": [{ "id": "c1", "x": 32, "y": 42, "size": 4 }, { "id": "c2", "x": 58, "y": 55, "size": 4 }, { "id": "c3", "x": 75, "y": 35, "size": 4 }, { "id": "c4", "x": 45, "y": 68, "size": 4 }, { "id": "c5", "x": 62, "y": 78, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 40, "y": 38, "size": 4 }, { "id": "c2", "x": 65, "y": 48, "size": 4 }, { "id": "c3", "x": 28, "y": 62, "size": 4 }, { "id": "c4", "x": 55, "y": 72, "size": 4 }, { "id": "c5", "x": 78, "y": 58, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 48, "y": 45, "size": 4 }, { "id": "c2", "x": 35, "y": 58, "size": 4 }, { "id": "c3", "x": 68, "y": 42, "size": 4 }, { "id": "c4", "x": 52, "y": 75, "size": 4 }, { "id": "c5", "x": 82, "y": 65, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 42, "y": 52, "size": 4 }, { "id": "c2", "x": 58, "y": 38, "size": 4 }, { "id": "c3", "x": 35, "y": 72, "size": 4 }, { "id": "c4", "x": 72, "y": 55, "size": 4 }, { "id": "c5", "x": 55, "y": 82, "size": 4 }] },
-        { "characters": [{ "id": "c1", "x": 45, "y": 42, "size": 4 }, { "id": "c2", "x": 62, "y": 55, "size": 4 }, { "id": "c3", "x": 38, "y": 68, "size": 4 }, { "id": "c4", "x": 75, "y": 45, "size": 4 }, { "id": "c5", "x": 52, "y": 78, "size": 4 }] }
+        { "image": "assets/game/images/level-4/stage-1.jpg", "characters": [{ "id": "c1", "x": 40, "y": 50, "size": 4 }, { "id": "c2", "x": 65, "y": 35, "size": 4 }, { "id": "c3", "x": 30, "y": 70, "size": 4 }] },
+        { "image": "assets/game/images/level-4/stage-2.jpg", "characters": [{ "id": "c1", "x": 55, "y": 60, "size": 4 }, { "id": "c2", "x": 35, "y": 40, "size": 4 }, { "id": "c3", "x": 72, "y": 55, "size": 4 }] },
+        { "image": "assets/game/images/level-4/stage-3.jpg", "characters": [{ "id": "c1", "x": 48, "y": 42, "size": 4 }, { "id": "c2", "x": 60, "y": 68, "size": 4 }, { "id": "c3", "x": 28, "y": 52, "size": 4 }] },
+        { "image": "assets/game/images/level-4/stage-4.jpg", "characters": [{ "id": "c1", "x": 42, "y": 58, "size": 4 }, { "id": "c2", "x": 68, "y": 42, "size": 4 }, { "id": "c3", "x": 50, "y": 75, "size": 4 }] },
+        { "image": "assets/game/images/level-4/stage-5.jpg", "characters": [{ "id": "c1", "x": 35, "y": 48, "size": 4 }, { "id": "c2", "x": 58, "y": 55, "size": 4 }, { "id": "c3", "x": 75, "y": 38, "size": 4 }] }
+      ]
+    },
+    {
+      "levelId": 5,
+      "name": "Night Market",
+      "difficulty": "medium",
+      "description": "Find chameleons among the colorful night market stalls!",
+      "stages": [
+        { "image": "assets/game/images/level-5/stage-1.jpg", "characters": [{ "id": "c1", "x": 45, "y": 55, "size": 4 }, { "id": "c2", "x": 70, "y": 40, "size": 4 }, { "id": "c3", "x": 30, "y": 65, "size": 4 }] },
+        { "image": "assets/game/images/level-5/stage-2.jpg", "characters": [{ "id": "c1", "x": 55, "y": 45, "size": 4 }, { "id": "c2", "x": 35, "y": 70, "size": 4 }, { "id": "c3", "x": 65, "y": 60, "size": 4 }] },
+        { "image": "assets/game/images/level-5/stage-3.jpg", "characters": [{ "id": "c1", "x": 40, "y": 50, "size": 4 }, { "id": "c2", "x": 60, "y": 35, "size": 4 }, { "id": "c3", "x": 50, "y": 72, "size": 4 }] },
+        { "image": "assets/game/images/level-5/stage-4.jpg", "characters": [{ "id": "c1", "x": 50, "y": 58, "size": 4 }, { "id": "c2", "x": 30, "y": 42, "size": 4 }, { "id": "c3", "x": 72, "y": 48, "size": 4 }] },
+        { "image": "assets/game/images/level-5/stage-5.jpg", "characters": [{ "id": "c1", "x": 38, "y": 62, "size": 4 }, { "id": "c2", "x": 58, "y": 48, "size": 4 }, { "id": "c3", "x": 75, "y": 65, "size": 4 }] }
+      ]
+    },
+    {
+      "levelId": 6,
+      "name": "City",
+      "difficulty": "hard",
+      "description": "Search the bustling city for hidden chameleons!",
+      "stages": [
+        { "image": "assets/game/images/level-6/stage-1.jpg", "characters": [{ "id": "c1", "x": 42, "y": 58, "size": 4 }, { "id": "c2", "x": 75, "y": 42, "size": 4 }, { "id": "c3", "x": 25, "y": 72, "size": 4 }, { "id": "c4", "x": 58, "y": 25, "size": 4 }] },
+        { "image": "assets/game/images/level-6/stage-2.jpg", "characters": [{ "id": "c1", "x": 35, "y": 48, "size": 4 }, { "id": "c2", "x": 68, "y": 55, "size": 4 }, { "id": "c3", "x": 45, "y": 68, "size": 4 }, { "id": "c4", "x": 80, "y": 35, "size": 4 }] },
+        { "image": "assets/game/images/level-6/stage-3.jpg", "characters": [{ "id": "c1", "x": 50, "y": 40, "size": 4 }, { "id": "c2", "x": 30, "y": 65, "size": 4 }, { "id": "c3", "x": 70, "y": 50, "size": 4 }, { "id": "c4", "x": 55, "y": 78, "size": 4 }] },
+        { "image": "assets/game/images/level-6/stage-4.jpg", "characters": [{ "id": "c1", "x": 38, "y": 52, "size": 4 }, { "id": "c2", "x": 62, "y": 38, "size": 4 }, { "id": "c3", "x": 48, "y": 72, "size": 4 }, { "id": "c4", "x": 78, "y": 60, "size": 4 }] },
+        { "image": "assets/game/images/level-6/stage-5.jpg", "characters": [{ "id": "c1", "x": 45, "y": 45, "size": 4 }, { "id": "c2", "x": 55, "y": 62, "size": 4 }, { "id": "c3", "x": 35, "y": 78, "size": 4 }, { "id": "c4", "x": 72, "y": 28, "size": 4 }] }
+      ]
+    },
+    {
+      "levelId": 7,
+      "name": "Space Station",
+      "difficulty": "hard",
+      "description": "Track down chameleons aboard the space station!",
+      "stages": [
+        { "image": "assets/game/images/level-7/stage-1.jpg", "characters": [{ "id": "c1", "x": 48, "y": 55, "size": 4 }, { "id": "c2", "x": 30, "y": 40, "size": 4 }, { "id": "c3", "x": 72, "y": 62, "size": 4 }, { "id": "c4", "x": 55, "y": 30, "size": 4 }] },
+        { "image": "assets/game/images/level-7/stage-2.jpg", "characters": [{ "id": "c1", "x": 40, "y": 65, "size": 4 }, { "id": "c2", "x": 62, "y": 45, "size": 4 }, { "id": "c3", "x": 28, "y": 52, "size": 4 }, { "id": "c4", "x": 75, "y": 38, "size": 4 }] },
+        { "image": "assets/game/images/level-7/stage-3.jpg", "characters": [{ "id": "c1", "x": 55, "y": 50, "size": 4 }, { "id": "c2", "x": 35, "y": 58, "size": 4 }, { "id": "c3", "x": 68, "y": 72, "size": 4 }, { "id": "c4", "x": 48, "y": 35, "size": 4 }] },
+        { "image": "assets/game/images/level-7/stage-4.jpg", "characters": [{ "id": "c1", "x": 42, "y": 48, "size": 4 }, { "id": "c2", "x": 65, "y": 58, "size": 4 }, { "id": "c3", "x": 38, "y": 72, "size": 4 }, { "id": "c4", "x": 78, "y": 42, "size": 4 }] },
+        { "image": "assets/game/images/level-7/stage-5.jpg", "characters": [{ "id": "c1", "x": 50, "y": 42, "size": 4 }, { "id": "c2", "x": 30, "y": 55, "size": 4 }, { "id": "c3", "x": 70, "y": 48, "size": 4 }, { "id": "c4", "x": 58, "y": 68, "size": 4 }] }
+      ]
+    },
+    {
+      "levelId": 8,
+      "name": "Underwater",
+      "difficulty": "hard",
+      "description": "Dive deep and discover chameleons among the coral!",
+      "stages": [
+        { "image": "assets/game/images/level-8/stage-1.jpg", "characters": [{ "id": "c1", "x": 45, "y": 60, "size": 4 }, { "id": "c2", "x": 70, "y": 35, "size": 4 }, { "id": "c3", "x": 25, "y": 50, "size": 4 }, { "id": "c4", "x": 60, "y": 75, "size": 4 }] },
+        { "image": "assets/game/images/level-8/stage-2.jpg", "characters": [{ "id": "c1", "x": 38, "y": 45, "size": 4 }, { "id": "c2", "x": 62, "y": 62, "size": 4 }, { "id": "c3", "x": 48, "y": 30, "size": 4 }, { "id": "c4", "x": 75, "y": 55, "size": 4 }] },
+        { "image": "assets/game/images/level-8/stage-3.jpg", "characters": [{ "id": "c1", "x": 52, "y": 52, "size": 4 }, { "id": "c2", "x": 32, "y": 65, "size": 4 }, { "id": "c3", "x": 68, "y": 40, "size": 4 }, { "id": "c4", "x": 45, "y": 78, "size": 4 }] },
+        { "image": "assets/game/images/level-8/stage-4.jpg", "characters": [{ "id": "c1", "x": 40, "y": 55, "size": 4 }, { "id": "c2", "x": 65, "y": 42, "size": 4 }, { "id": "c3", "x": 30, "y": 70, "size": 4 }, { "id": "c4", "x": 72, "y": 60, "size": 4 }] },
+        { "image": "assets/game/images/level-8/stage-5.jpg", "characters": [{ "id": "c1", "x": 55, "y": 45, "size": 4 }, { "id": "c2", "x": 35, "y": 58, "size": 4 }, { "id": "c3", "x": 68, "y": 70, "size": 4 }, { "id": "c4", "x": 50, "y": 35, "size": 4 }] }
+      ]
+    },
+    {
+      "levelId": 9,
+      "name": "Volcano",
+      "difficulty": "extreme",
+      "description": "Brave the volcanic terrain to find elusive chameleons!",
+      "stages": [
+        { "image": "assets/game/images/level-9/stage-1.jpg", "characters": [{ "id": "c1", "x": 32, "y": 42, "size": 4 }, { "id": "c2", "x": 58, "y": 55, "size": 4 }, { "id": "c3", "x": 75, "y": 35, "size": 4 }, { "id": "c4", "x": 45, "y": 68, "size": 4 }, { "id": "c5", "x": 62, "y": 78, "size": 4 }] },
+        { "image": "assets/game/images/level-9/stage-2.jpg", "characters": [{ "id": "c1", "x": 40, "y": 38, "size": 4 }, { "id": "c2", "x": 65, "y": 48, "size": 4 }, { "id": "c3", "x": 28, "y": 62, "size": 4 }, { "id": "c4", "x": 55, "y": 72, "size": 4 }, { "id": "c5", "x": 78, "y": 58, "size": 4 }] },
+        { "image": "assets/game/images/level-9/stage-3.jpg", "characters": [{ "id": "c1", "x": 48, "y": 45, "size": 4 }, { "id": "c2", "x": 35, "y": 58, "size": 4 }, { "id": "c3", "x": 68, "y": 42, "size": 4 }, { "id": "c4", "x": 52, "y": 75, "size": 4 }, { "id": "c5", "x": 82, "y": 65, "size": 4 }] },
+        { "image": "assets/game/images/level-9/stage-4.jpg", "characters": [{ "id": "c1", "x": 42, "y": 52, "size": 4 }, { "id": "c2", "x": 58, "y": 38, "size": 4 }, { "id": "c3", "x": 35, "y": 72, "size": 4 }, { "id": "c4", "x": 72, "y": 55, "size": 4 }, { "id": "c5", "x": 55, "y": 82, "size": 4 }] },
+        { "image": "assets/game/images/level-9/stage-5.jpg", "characters": [{ "id": "c1", "x": 45, "y": 42, "size": 4 }, { "id": "c2", "x": 62, "y": 55, "size": 4 }, { "id": "c3", "x": 38, "y": 68, "size": 4 }, { "id": "c4", "x": 75, "y": 45, "size": 4 }, { "id": "c5", "x": 52, "y": 78, "size": 4 }] }
+      ]
+    },
+    {
+      "levelId": 10,
+      "name": "Ancient Temple",
+      "difficulty": "extreme",
+      "description": "Explore the ancient temple ruins for the rarest chameleons!",
+      "stages": [
+        { "image": "assets/game/images/level-10/stage-1.jpg", "characters": [{ "id": "c1", "x": 35, "y": 48, "size": 4 }, { "id": "c2", "x": 60, "y": 55, "size": 4 }, { "id": "c3", "x": 42, "y": 70, "size": 4 }, { "id": "c4", "x": 75, "y": 40, "size": 4 }, { "id": "c5", "x": 55, "y": 80, "size": 4 }] },
+        { "image": "assets/game/images/level-10/stage-2.jpg", "characters": [{ "id": "c1", "x": 45, "y": 42, "size": 4 }, { "id": "c2", "x": 30, "y": 58, "size": 4 }, { "id": "c3", "x": 68, "y": 48, "size": 4 }, { "id": "c4", "x": 52, "y": 65, "size": 4 }, { "id": "c5", "x": 78, "y": 72, "size": 4 }] },
+        { "image": "assets/game/images/level-10/stage-3.jpg", "characters": [{ "id": "c1", "x": 38, "y": 55, "size": 4 }, { "id": "c2", "x": 55, "y": 40, "size": 4 }, { "id": "c3", "x": 72, "y": 62, "size": 4 }, { "id": "c4", "x": 42, "y": 75, "size": 4 }, { "id": "c5", "x": 65, "y": 35, "size": 4 }] },
+        { "image": "assets/game/images/level-10/stage-4.jpg", "characters": [{ "id": "c1", "x": 48, "y": 50, "size": 4 }, { "id": "c2", "x": 32, "y": 65, "size": 4 }, { "id": "c3", "x": 68, "y": 45, "size": 4 }, { "id": "c4", "x": 55, "y": 72, "size": 4 }, { "id": "c5", "x": 80, "y": 55, "size": 4 }] },
+        { "image": "assets/game/images/level-10/stage-5.jpg", "characters": [{ "id": "c1", "x": 42, "y": 45, "size": 4 }, { "id": "c2", "x": 58, "y": 60, "size": 4 }, { "id": "c3", "x": 35, "y": 72, "size": 4 }, { "id": "c4", "x": 72, "y": 38, "size": 4 }, { "id": "c5", "x": 50, "y": 82, "size": 4 }] }
       ]
     }
   ]

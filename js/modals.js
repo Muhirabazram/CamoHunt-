@@ -25,7 +25,9 @@ const Modals = (() => {
     waitingRoom: 'modalWaitingRoom',
     leaderboard: 'modalLeaderboard',
     loginWarning: 'modalLoginWarning',
-    tutorial: 'modalTutorial'
+    tutorial: 'modalTutorial',
+    hintConfirm: 'modalHintConfirm',
+    fakeAd: 'modalFakeAd'
   };
 
   // --- Private Methods ---
@@ -146,6 +148,10 @@ const Modals = (() => {
       openLevelSelect();
     });
 
+    // Hint Confirm
+    const closeHintConfirm = document.getElementById('closeHintConfirm');
+    if (closeHintConfirm) closeHintConfirm.addEventListener('click', () => closeModal('modalHintConfirm'));
+
     // --- Login Warning Buttons ---
     const btnWarningLogin = document.getElementById('btnWarningLogin');
     const btnWarningSkip = document.getElementById('btnWarningSkip');
@@ -242,26 +248,47 @@ const Modals = (() => {
   }
 
   /**
-   * Open Level Select and populate levels
+   * Render star icons
    */
-  function openLevelSelect() {
+  function renderStars(count) {
+    let html = '';
+    for (let i = 1; i <= 3; i++) {
+      html += `<span class="level-star ${i <= count ? 'level-star--filled' : ''}">★</span>`;
+    }
+    return html;
+  }
+
+  /**
+   * Open Level Select and populate levels with star progress
+   */
+  async function openLevelSelect() {
     const levelGrid = document.getElementById('levelGrid');
     if (!levelGrid) return;
 
     // Get levels from GameEngine
     const levels = typeof GameEngine !== 'undefined' ? GameEngine.getLevels() : [];
 
+    // Get user progress
+    const user = (typeof Auth !== 'undefined' && Auth.getCurrentUser) ? Auth.getCurrentUser() : null;
+    const allProgress = await Progress.getAllProgress(user ? user.uid : null);
+
     // Clear existing
     levelGrid.innerHTML = '';
 
     // Create level cards
     levels.forEach(level => {
+      const progress = allProgress[level.levelId] || { stars: 0, bestScore: 0 };
+      const stars = progress.stars || 0;
+
       const card = document.createElement('div');
       card.className = `level-card level-card--${level.difficulty}`;
       card.innerHTML = `
         <div class="level-card__number">${level.levelId}</div>
         <div class="level-card__name">${level.name}</div>
         <div class="level-card__difficulty">${level.difficulty}</div>
+        <div class="level-card__stars">
+          ${renderStars(stars)}
+        </div>
       `;
       card.addEventListener('click', () => {
         startLevel(level.levelId);
@@ -295,6 +322,7 @@ const Modals = (() => {
     open: openModal,
     close: closeModal,
     closeAll,
-    showToast
+    showToast,
+    openLevelSelect
   };
 })();
