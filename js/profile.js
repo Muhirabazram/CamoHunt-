@@ -72,19 +72,77 @@ const Profile = (() => {
       });
     }
 
-    // Not yet implemented buttons
+    // Change Avatar button
     const btnChangeAvatar = document.getElementById('btnChangeAvatar');
-    const btnChangeBorder = document.getElementById('btnChangeBorder');
     if (btnChangeAvatar) {
       btnChangeAvatar.addEventListener('click', (e) => {
         e.preventDefault();
-        Modals.showToast("Change Avatar coming soon!");
+        openAvatarModal();
       });
     }
+
+    // Change Border button
+    const btnChangeBorder = document.getElementById('btnChangeBorder');
     if (btnChangeBorder) {
       btnChangeBorder.addEventListener('click', (e) => {
         e.preventDefault();
-        Modals.showToast("Change Border coming soon!");
+        openBorderModal();
+      });
+    }
+
+    // Close Avatar Modal
+    const closeChangeAvatar = document.getElementById('closeChangeAvatar');
+    if (closeChangeAvatar) {
+      closeChangeAvatar.addEventListener('click', () => Modals.close('modalChangeAvatar'));
+    }
+
+    // Close Border Modal
+    const closeChangeBorder = document.getElementById('closeChangeBorder');
+    if (closeChangeBorder) {
+      closeChangeBorder.addEventListener('click', () => Modals.close('modalChangeBorder'));
+    }
+
+    // Avatar Upload Area
+    const avatarUploadArea = document.getElementById('avatarUploadArea');
+    const avatarFileInput = document.getElementById('avatarFileInput');
+    if (avatarUploadArea && avatarFileInput) {
+      avatarUploadArea.addEventListener('click', () => avatarFileInput.click());
+      avatarFileInput.addEventListener('change', handleAvatarUpload);
+    }
+
+    // Avatar Preview - click to see full size
+    const avatarEl = document.getElementById('profileAvatar');
+    if (avatarEl) {
+      avatarEl.style.cursor = 'pointer';
+      avatarEl.addEventListener('click', () => {
+        const src = avatarEl.src;
+        if (src && !src.includes('avatar-placeholder')) {
+          const previewImg = document.getElementById('avatarPreviewImg');
+          if (previewImg) {
+            previewImg.src = src;
+            Modals.open('modalAvatarPreview');
+          }
+        }
+      });
+    }
+
+    // Click overlay to close preview
+    const modalPreview = document.getElementById('modalAvatarPreview');
+    if (modalPreview) {
+      modalPreview.addEventListener('click', () => Modals.close('modalAvatarPreview'));
+    }
+
+    // Click overlay to close
+    const modalAvatar = document.getElementById('modalChangeAvatar');
+    const modalBorder = document.getElementById('modalChangeBorder');
+    if (modalAvatar) {
+      modalAvatar.addEventListener('click', (e) => {
+        if (e.target === modalAvatar) Modals.close('modalChangeAvatar');
+      });
+    }
+    if (modalBorder) {
+      modalBorder.addEventListener('click', (e) => {
+        if (e.target === modalBorder) Modals.close('modalChangeBorder');
       });
     }
 
@@ -143,11 +201,18 @@ const Profile = (() => {
 
         // Update Google Photo if exists
         const user = window.fbAuth.currentUser;
-        const avatarEl = document.getElementById('profileAvatar');
+        if (data.avatar) {
+          applyAvatar(data.avatar);
+        }
         if (user && user.photoURL) {
-          avatarEl.src = user.photoURL;
+          document.getElementById('avatarPreviewImage').src = user.photoURL;
         } else {
-          avatarEl.src = 'assets/images/avatar-placeholder.jpg';
+          document.getElementById('avatarPreviewImage').src = 'assets/images/avatar-placeholder.jpg';
+        }
+
+        // Apply border
+        if (data.border) {
+          applyBorder(data.border);
         }
 
         // Trigger counters update manually
@@ -300,10 +365,140 @@ const Profile = (() => {
     updateBirthdayInfo(t);
   }
 
+  // --- Avatar & Border Functions ---
+
+  const presetAvatars = [
+    { id: 1, name: 'Character Blocky', src: 'assets/images/character-blocky.png' },
+    { id: 2, name: 'Character Meccha', src: 'assets/images/character-meccha.png' }
+  ];
+
+  const borderColors = [
+    { name: 'Default', color: '#222222' },
+    { name: 'Gold', color: '#ffda5a' },
+    { name: 'Ocean', color: '#007aff' },
+    { name: 'Emerald', color: '#34c759' },
+    { name: 'Ruby', color: '#ff3b30' },
+    { name: 'Purple', color: '#af52de' },
+    { name: 'Pink', color: '#ff2d55' },
+    { name: 'Cyan', color: '#5ac8fa' }
+  ];
+
+  function openAvatarModal() {
+    const presetsContainer = document.getElementById('avatarPresets');
+    if (presetsContainer) {
+      presetsContainer.innerHTML = '';
+      presetAvatars.forEach(avatar => {
+        const btn = document.createElement('div');
+        btn.className = 'avatar-preset';
+        btn.innerHTML = `<img src="${avatar.src}" alt="${avatar.name}" style="width:100%;height:100%;object-fit:cover;border-radius:15px;">`;
+        btn.title = avatar.name;
+        btn.addEventListener('click', () => selectPresetAvatar(avatar));
+        presetsContainer.appendChild(btn);
+      });
+    }
+    Modals.open('modalChangeAvatar');
+  }
+
+  function openBorderModal() {
+    const presetsContainer = document.getElementById('borderPresets');
+    if (presetsContainer) {
+      presetsContainer.innerHTML = '';
+      borderColors.forEach(border => {
+        const btn = document.createElement('div');
+        btn.className = 'border-option';
+        btn.style.borderColor = border.color;
+        btn.style.background = border.color === '#222222' ? 'rgba(255,255,255,0.1)' : border.color + '33';
+        btn.title = border.name;
+        btn.addEventListener('click', () => selectBorder(border.color));
+        presetsContainer.appendChild(btn);
+      });
+    }
+    Modals.open('modalChangeBorder');
+  }
+
+  function handleAvatarUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const base64 = event.target.result;
+      await saveAvatar(base64);
+      applyAvatar(base64);
+      Modals.close('modalChangeAvatar');
+      Modals.showToast('Avatar updated!');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function selectPresetAvatar(avatar) {
+    const avatarData = `preset:${avatar.id}`;
+    await saveAvatar(avatarData);
+    applyAvatar(avatarData);
+    Modals.close('modalChangeAvatar');
+    Modals.showToast('Avatar updated!');
+  }
+
+  async function selectBorder(color) {
+    await saveBorder(color);
+    const avatarEl = document.getElementById('profileAvatar');
+    if (avatarEl) {
+      avatarEl.style.borderColor = color;
+    }
+    Modals.close('modalChangeBorder');
+    Modals.showToast('Border updated!');
+  }
+
+  async function saveAvatar(avatarData) {
+    // Save to Firestore only (logged in users only)
+    if (currentUserUid && window.fbDb) {
+      try {
+        await window.fbDb.collection('users').doc(currentUserUid).update({ avatar: avatarData });
+      } catch (e) {
+        console.error('Failed to save avatar:', e);
+      }
+    }
+  }
+
+  async function saveBorder(color) {
+    // Save to Firestore only (logged in users only)
+    if (currentUserUid && window.fbDb) {
+      try {
+        await window.fbDb.collection('users').doc(currentUserUid).update({ border: color });
+      } catch (e) {
+        console.error('Failed to save border:', e);
+      }
+    }
+  }
+
+  function applyAvatar(avatarData) {
+    const avatarEl = document.getElementById('profileAvatar');
+    if (avatarEl && avatarData) {
+      if (avatarData.startsWith('preset:')) {
+        const id = parseInt(avatarData.split(':')[1]);
+        const preset = presetAvatars.find(a => a.id === id);
+        if (preset) {
+          avatarEl.src = preset.src;
+        }
+      } else {
+        avatarEl.src = avatarData;
+      }
+    }
+  }
+
+  function applyBorder(color) {
+    const avatarEl = document.getElementById('profileAvatar');
+    if (avatarEl && color) {
+      avatarEl.style.borderColor = color;
+    }
+  }
+
   return {
     init,
     loadUserData,
-    refreshTranslation
+    refreshTranslation,
+    applyAvatar,
+    applyBorder
   };
 })();
 

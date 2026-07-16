@@ -228,7 +228,7 @@ const Auth = (() => {
   /**
    * Update Main Menu Button based on Auth state
    */
-  function updateAuthUI(user) {
+  async function updateAuthUI(user) {
     const btnSignIn = document.getElementById('btnSignIn');
     if (!btnSignIn) return;
 
@@ -240,23 +240,63 @@ const Auth = (() => {
       // User is logged in
       const displayName = user.displayName || "Player";
       const shortName = truncateString(displayName, 16);
-      newBtn.innerHTML = `<span>${shortName}</span><span class="btn-signin__icon">👤</span>`;
+
+      // Default avatar SVG (using standard image to avoid string parse issues)
+      const defaultAvatar = 'assets/images/avatar-placeholder.jpg';
+
+      // Set basic UI immediately (no async)
+      newBtn.innerHTML = `
+        <span>${shortName}</span>
+        <span class="btn-signin__icon" style="border-color:#222">
+          <img src="${defaultAvatar}" alt="Avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
+        </span>
+      `;
       newBtn.style.background = 'rgba(40, 200, 80, 0.2)';
       newBtn.style.borderColor = 'rgba(40, 200, 80, 0.6)';
-      
+
       newBtn.addEventListener('click', () => {
         if (typeof Profile !== 'undefined') Profile.loadUserData(user.uid);
         if (typeof Modals !== 'undefined') Modals.open('modalProfile');
       });
+
+      // Load avatar from Firestore in background (non-blocking)
+      if (window.fbDb) {
+        window.fbDb.collection('users').doc(user.uid).get().then(doc => {
+          if (doc.exists) {
+            const data = doc.data();
+            const iconEl = newBtn.querySelector('.btn-signin__icon');
+            const imgEl = iconEl ? iconEl.querySelector('img') : null;
+
+            if (imgEl && data.avatar) {
+              if (data.avatar.startsWith('preset:')) {
+                const presetAvatars = [
+                  { id: 1, src: 'assets/images/character-blocky.png' },
+                  { id: 2, src: 'assets/images/character-meccha.png' }
+                ];
+                const id = parseInt(data.avatar.split(':')[1]);
+                const preset = presetAvatars.find(p => p.id === id);
+                if (preset) {
+                  imgEl.src = preset.src;
+                }
+              } else {
+                imgEl.src = data.avatar;
+              }
+            }
+            if (iconEl && data.border) {
+              iconEl.style.borderColor = data.border;
+            }
+          }
+        }).catch(() => {});
+      }
     } else {
       // User is NOT logged in
       const lang = typeof Settings !== 'undefined' ? Settings.get().language : 'en';
       const text = lang === 'id' ? 'Masuk' : 'Sign In';
-      
+
       newBtn.innerHTML = `<span>${text}</span><span class="btn-signin__icon">👤</span>`;
       newBtn.style.background = 'transparent';
       newBtn.style.borderColor = 'rgba(255, 255, 255, 0.4)';
-      
+
       newBtn.addEventListener('click', () => {
         if (typeof Modals !== 'undefined') Modals.open('modalSignIn');
       });
