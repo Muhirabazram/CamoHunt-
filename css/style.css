@@ -461,8 +461,10 @@ body {
 .btn-signin__icon {
   width: 32px;
   height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #222;
   background: rgba(255, 255, 255, 0.25);
-  border-radius: var(--radius-circle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1414,7 +1416,7 @@ body {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border: 3px solid #222;
+  border: 5px solid #222;
   object-fit: cover;
 }
 .profile-hat {
@@ -1610,26 +1612,44 @@ body {
 }
 
 @media (max-width: 480px) {
+  /* Logo - lebih besar dan dekat tombol */
+  .logo-container {
+    top: 5%;
+  }
+
   .logo-container img {
-    max-width: 280px;
-    width: 62vw;
+    max-width: 320px;
+    width: 70vw;
   }
 
+  /* Main Menu */
   .main-menu {
-    margin-top: 25px;
-    gap: 10px;
+    margin-top: 15px;
+    gap: 12px;
   }
 
+  /* Tombol lebih besar dan seragam */
   .btn-main {
-    width: 230px;
-    height: 52px;
-    font-size: 23px;
+    width: 280px;
+    height: 56px;
+    font-size: 22px;
+  }
+
+  .btn-main.btn-leaderboard {
+    width: 280px;
+    height: 56px;
+    font-size: 22px;
+  }
+
+  /* Karakter mascot - pindah ke bawah */
+  .character-mascot {
+    bottom: 2%;
   }
 
   .character-mascot img,
   .character-fallback {
-    max-height: 42vh;
-    height: 37vh;
+    max-height: 38vh;
+    height: 33vh;
   }
 
   .btn-icon {
@@ -2067,77 +2087,18 @@ body {
 }
 
 /* =========================================
-   KARAKTER PLACEHOLDER STYLES
+   KARAKTER IMAGE STYLES
    ========================================= */
 
-/* Base character style */
+/* Base character style - image based */
 .game-character {
   position: absolute;
   pointer-events: none;
   z-index: 5;
   transition: all 0.3s ease;
-}
-
-/* Tipe Meccha (Rounded/Mannequin) */
-.game-character--meccha {
   width: clamp(25px, 3.5vw, 70px);
   height: clamp(32px, 4.5vw, 90px);
-}
-
-.game-character--meccha::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: clamp(12px, 1.5vw, 28px);
-  height: clamp(12px, 1.5vw, 28px);
-  background: rgba(255, 255, 255, 0.8);
-  border-radius: 50%;
-  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
-}
-
-.game-character--meccha::after {
-  content: '';
-  position: absolute;
-  top: clamp(10px, 1.3vw, 26px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: clamp(16px, 2vw, 36px);
-  height: clamp(22px, 2.5vw, 48px);
-  background: rgba(255, 255, 255, 0.8);
-  border-radius: 18px 18px 8px 8px;
-  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
-}
-
-/* Tipe Blocky (Square/Minecraft-style) */
-.game-character--blocky {
-  width: clamp(22px, 3vw, 55px);
-  height: clamp(30px, 4vw, 75px);
-}
-
-.game-character--blocky::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: clamp(10px, 1.3vw, 24px);
-  height: clamp(10px, 1.3vw, 24px);
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
-}
-
-.game-character--blocky::after {
-  content: '';
-  position: absolute;
-  top: clamp(8px, 1.1vw, 22px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: clamp(14px, 1.8vw, 32px);
-  height: clamp(20px, 2.4vw, 48px);
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  object-fit: contain;
 }
 
 /* =========================================
@@ -2191,20 +2152,6 @@ body {
   100% {
     transform: translate(-50%, -50%) scale(0);
     opacity: 0;
-  }
-}
-
-/* Animasi idle (karakter bergerak sedikit) */
-.game-character {
-  animation: characterIdle 3s ease-in-out infinite;
-}
-
-@keyframes characterIdle {
-  0%, 100% {
-    transform: translate(-50%, -50%) translateY(0);
-  }
-  50% {
-    transform: translate(-50%, -50%) translateY(-3px);
   }
 }
 
@@ -2751,4 +2698,73 @@ body {
   50% {
     box-shadow: 0 0 20px 6px rgba(255, 218, 90, 0.8);
   }
+}
+
+/* =========================================
+   AVATAR & BORDER MODAL STYLES
+   ========================================= */
+
+.avatar-upload-area {
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition: all 0.3s ease;
+}
+
+.avatar-upload-area:hover {
+  border-color: #ff9d00;
+  background: rgba(255, 157, 0, 0.1);
+}
+
+.avatar-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  justify-items: center;
+}
+
+.avatar-preset {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.avatar-preset:hover {
+  border-color: #ff9d00;
+  transform: scale(1.1);
+}
+
+.avatar-preset svg {
+  width: 100%;
+  height: 100%;
+}
+
+.border-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  justify-items: center;
+}
+
+.border-option {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 6px solid;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.border-option:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 15px currentColor;
 }

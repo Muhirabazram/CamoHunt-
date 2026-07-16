@@ -380,15 +380,20 @@
               <label id="lblCountry">Country</label>
               <div class="custom-select-wrapper profile-select">
                 <select id="profileCountry">
-                  <option value="Indonesia">🇮🇩 Indonesia</option>
-                  <option value="Malaysia">🇲🇾 Malaysia</option>
-                  <option value="Singapore">🇸🇬 Singapore</option>
-                  <option value="Thailand">🇹🇭 Thailand</option>
-                  <option value="Philippines">🇵🇭 Philippines</option>
-                  <option value="Japan">🇯🇵 Japan</option>
-                  <option value="South Korea">🇰🇷 South Korea</option>
-                  <option value="United States">🇺🇸 United States</option>
-                  <option value="Other">🌍 Other</option>
+                  <option value="" disabled selected>Select Your Country</option>
+                  <option value="Indonesia">Indonesia</option>
+                  <option value="Malaysia">Malaysia</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Thailand">Thailand</option>
+                  <option value="Philippines">Philippines</option>
+                  <option value="Vietnam">Vietnam</option>
+                  <option value="Japan">Japan</option>
+                  <option value="South Korea">South Korea</option>
+                  <option value="China">China</option>
+                  <option value="India">India</option>
+                  <option value="United States">United States</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="Other">Other</option>
                 </select>
               </div>
             </div>
@@ -429,6 +434,41 @@
         </div>
 
       </div>
+    </div>
+  </div>
+
+  <!-- Change Avatar Modal -->
+  <div class="modal-overlay" id="modalChangeAvatar">
+    <div class="modal modal--auth" style="max-width:420px;">
+      <button class="modal__close" id="closeChangeAvatar" aria-label="Close">✕</button>
+      <h2 class="modal__title modal__title--auth">Change Avatar</h2>
+      <div class="modal__body modal__body--auth">
+        <div class="avatar-upload-area" id="avatarUploadArea">
+          <input type="file" id="avatarFileInput" accept="image/*" hidden>
+          <p style="color:white; margin:0;">📷 Click to upload image</p>
+        </div>
+        <p style="color:rgba(255,255,255,0.5); font-size:12px; text-align:center; margin-bottom:12px;">Or choose a preset avatar:</p>
+        <div class="avatar-presets" id="avatarPresets"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Border Modal -->
+  <div class="modal-overlay" id="modalChangeBorder">
+    <div class="modal modal--auth" style="max-width:380px;">
+      <button class="modal__close" id="closeChangeBorder" aria-label="Close">✕</button>
+      <h2 class="modal__title modal__title--auth">Change Border</h2>
+      <div class="modal__body modal__body--auth">
+        <p style="color:rgba(255,255,255,0.7); text-align:center; margin-bottom:16px;">Choose a border color for your avatar:</p>
+        <div class="border-presets" id="borderPresets"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Avatar Preview Modal -->
+  <div class="modal-overlay" id="modalAvatarPreview" style="background:rgba(0,0,0,0.9);">
+    <div style="display:flex;align-items:center;justify-content:center;height:100%;padding:20px;">
+      <img id="avatarPreviewImg" src="" style="max-width:90%;max-height:90%;border-radius:16px;object-fit:contain;">
     </div>
   </div>
 
