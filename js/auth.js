@@ -241,8 +241,8 @@ const Auth = (() => {
       const displayName = user.displayName || "Player";
       const shortName = truncateString(displayName, 16);
 
-      // Default avatar SVG (using standard image to avoid string parse issues)
-      const defaultAvatar = 'assets/images/avatar-placeholder.jpg';
+      // Default avatar SVG (inline, no file dependency)
+      const defaultAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23666'/%3E%3Ccircle cx='50' cy='40' r='18' fill='%23fff'/%3E%3Cpath d='M22 88 Q50 62 78 88' stroke='%23fff' stroke-width='8' fill='none'/%3E%3C/svg%3E";
 
       // Set basic UI immediately (no async)
       newBtn.innerHTML = `
@@ -261,32 +261,44 @@ const Auth = (() => {
 
       // Load avatar from Firestore in background (non-blocking)
       if (window.fbDb) {
-        window.fbDb.collection('users').doc(user.uid).get().then(doc => {
-          if (doc.exists) {
-            const data = doc.data();
-            const iconEl = newBtn.querySelector('.btn-signin__icon');
-            const imgEl = iconEl ? iconEl.querySelector('img') : null;
+        const loadAvatarFromFirestore = (retryCount = 0) => {
+          window.fbDb.collection('users').doc(user.uid).get().then(doc => {
+            if (doc.exists) {
+              const data = doc.data();
+              const iconEl = newBtn.querySelector('.btn-signin__icon');
+              const imgEl = iconEl ? iconEl.querySelector('img') : null;
 
-            if (imgEl && data.avatar) {
-              if (data.avatar.startsWith('preset:')) {
-                const presetAvatars = [
-                  { id: 1, src: 'assets/images/character-blocky.png' },
-                  { id: 2, src: 'assets/images/character-meccha.png' }
-                ];
-                const id = parseInt(data.avatar.split(':')[1]);
-                const preset = presetAvatars.find(p => p.id === id);
-                if (preset) {
-                  imgEl.src = preset.src;
+              if (imgEl && data.avatar) {
+                if (data.avatar.startsWith('preset:')) {
+                  const presetAvatars = [
+                    { id: 1, src: 'assets/images/avatars/avatar-1.png' },
+                    { id: 2, src: 'assets/images/avatars/avatar-2.png' },
+                    { id: 3, src: 'assets/images/avatars/avatar-3.png' },
+                    { id: 4, src: 'assets/images/avatars/avatar-4.png' },
+                    { id: 5, src: 'assets/images/avatars/avatar-5.png' },
+                    { id: 6, src: 'assets/images/avatars/avatar-6.png' }
+                  ];
+                  const id = parseInt(data.avatar.split(':')[1]);
+                  const preset = presetAvatars.find(p => p.id === id);
+                  if (preset) {
+                    imgEl.src = preset.src;
+                  }
+                } else {
+                  imgEl.src = data.avatar;
                 }
-              } else {
-                imgEl.src = data.avatar;
+              }
+              if (iconEl && data.border) {
+                iconEl.style.borderColor = data.border;
               }
             }
-            if (iconEl && data.border) {
-              iconEl.style.borderColor = data.border;
+          }).catch(() => {
+            // Retry once after 1 second if failed
+            if (retryCount < 1) {
+              setTimeout(() => loadAvatarFromFirestore(retryCount + 1), 1000);
             }
-          }
-        }).catch(() => {});
+          });
+        };
+        loadAvatarFromFirestore();
       }
     } else {
       // User is NOT logged in

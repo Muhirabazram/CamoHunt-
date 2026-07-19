@@ -110,6 +110,15 @@ const Profile = (() => {
       avatarFileInput.addEventListener('change', handleAvatarUpload);
     }
 
+    // Delete Avatar Button
+    const btnDeleteAvatar = document.getElementById('btnDeleteAvatar');
+    if (btnDeleteAvatar) {
+      btnDeleteAvatar.addEventListener('click', (e) => {
+        e.preventDefault();
+        deleteAvatar();
+      });
+    }
+
     // Avatar Preview - click to see full size
     const avatarEl = document.getElementById('profileAvatar');
     if (avatarEl) {
@@ -171,59 +180,62 @@ const Profile = (() => {
     currentUserUid = uid;
     if (!window.fbDb) return;
 
-    try {
-      const doc = await window.fbDb.collection('users').doc(uid).get();
-      if (doc.exists) {
-        const data = doc.data();
-        
-        // Populate inputs
-        document.getElementById('profileUsername').value = data.username || '';
-        document.getElementById('profileEmail').value = data.email || window.fbAuth.currentUser.email;
-        document.getElementById('profileCountry').value = data.country || 'Other';
-        document.getElementById('profileGender').value = data.gender || 'Prefer not to say';
-        document.getElementById('profileBio').value = data.bio || '';
-        
-        const birthdayInput = document.getElementById('profileBirthday');
-        birthdayInput.value = data.birthday || '';
-        
-        birthdayUpdated = data.birthdayUpdated || false;
-        
-        // Lock birthday if already updated once
-        if (birthdayUpdated && data.birthday !== "") {
-          birthdayInput.setAttribute('disabled', 'true');
-          birthdayInput.style.opacity = '0.7';
-        } else {
-          birthdayInput.removeAttribute('disabled');
-          birthdayInput.style.opacity = '1';
+    const loadFromFirestore = async (retryCount = 0) => {
+      try {
+        const doc = await window.fbDb.collection('users').doc(uid).get();
+        if (doc.exists) {
+          const data = doc.data();
+          
+          // Populate inputs
+          document.getElementById('profileUsername').value = data.username || '';
+          document.getElementById('profileEmail').value = data.email || window.fbAuth.currentUser.email;
+          document.getElementById('profileCountry').value = data.country || 'Other';
+          document.getElementById('profileGender').value = data.gender || 'Prefer not to say';
+          document.getElementById('profileBio').value = data.bio || '';
+          
+          const birthdayInput = document.getElementById('profileBirthday');
+          birthdayInput.value = data.birthday || '';
+          
+          birthdayUpdated = data.birthdayUpdated || false;
+          
+          // Lock birthday if already updated once
+          if (birthdayUpdated && data.birthday !== "") {
+            birthdayInput.setAttribute('disabled', 'true');
+            birthdayInput.style.opacity = '0.7';
+          } else {
+            birthdayInput.removeAttribute('disabled');
+            birthdayInput.style.opacity = '1';
+          }
+
+          updateBirthdayInfo();
+
+          // Apply avatar
+          if (data.avatar) {
+            applyAvatar(data.avatar);
+          } else {
+            applyAvatar(null);
+          }
+
+          // Apply border
+          if (data.border) {
+            applyBorder(data.border);
+          }
+
+          // Trigger counters update manually
+          const event = new Event('input');
+          document.getElementById('profileUsername').dispatchEvent(event);
+          document.getElementById('profileBio').dispatchEvent(event);
         }
-
-        updateBirthdayInfo();
-
-        // Update Google Photo if exists
-        const user = window.fbAuth.currentUser;
-        if (data.avatar) {
-          applyAvatar(data.avatar);
+      } catch (e) {
+        console.error("Error fetching profile:", e);
+        // Retry once after 1 second
+        if (retryCount < 1) {
+          setTimeout(() => loadFromFirestore(retryCount + 1), 1000);
         }
-        if (user && user.photoURL) {
-          document.getElementById('avatarPreviewImage').src = user.photoURL;
-        } else {
-          document.getElementById('avatarPreviewImage').src = 'assets/images/avatar-placeholder.jpg';
-        }
-
-        // Apply border
-        if (data.border) {
-          applyBorder(data.border);
-        }
-
-        // Trigger counters update manually
-        const event = new Event('input');
-        document.getElementById('profileUsername').dispatchEvent(event);
-        document.getElementById('profileBio').dispatchEvent(event);
-
       }
-    } catch (error) {
-      console.error("Error fetching profile:", error);
-    }
+    };
+
+    await loadFromFirestore();
   }
 
   /**
@@ -368,8 +380,12 @@ const Profile = (() => {
   // --- Avatar & Border Functions ---
 
   const presetAvatars = [
-    { id: 1, name: 'Character Blocky', src: 'assets/images/character-blocky.png' },
-    { id: 2, name: 'Character Meccha', src: 'assets/images/character-meccha.png' }
+    { id: 1, name: 'Avatar 1', src: 'assets/images/avatars/avatar-1.png' },
+    { id: 2, name: 'Avatar 2', src: 'assets/images/avatars/avatar-2.png' },
+    { id: 3, name: 'Avatar 3', src: 'assets/images/avatars/avatar-3.png' },
+    { id: 4, name: 'Avatar 4', src: 'assets/images/avatars/avatar-4.png' },
+    { id: 5, name: 'Avatar 5', src: 'assets/images/avatars/avatar-5.png' },
+    { id: 6, name: 'Avatar 6', src: 'assets/images/avatars/avatar-6.png' }
   ];
 
   const borderColors = [
@@ -425,6 +441,7 @@ const Profile = (() => {
       const base64 = event.target.result;
       await saveAvatar(base64);
       applyAvatar(base64);
+      onAvatarChanged();
       Modals.close('modalChangeAvatar');
       Modals.showToast('Avatar updated!');
     };
@@ -435,6 +452,7 @@ const Profile = (() => {
     const avatarData = `preset:${avatar.id}`;
     await saveAvatar(avatarData);
     applyAvatar(avatarData);
+    onAvatarChanged();
     Modals.close('modalChangeAvatar');
     Modals.showToast('Avatar updated!');
   }
@@ -445,8 +463,33 @@ const Profile = (() => {
     if (avatarEl) {
       avatarEl.style.borderColor = color;
     }
+    onBorderChanged();
     Modals.close('modalChangeBorder');
     Modals.showToast('Border updated!');
+  }
+
+  async function deleteAvatar() {
+    await saveAvatar(null);
+    applyAvatar(null);
+    onAvatarChanged();
+    Modals.close('modalChangeAvatar');
+    Modals.showToast('Avatar removed!');
+  }
+
+  function onAvatarChanged() {
+    // Sync avatar to sign-in button
+    if (typeof Auth !== 'undefined' && Auth.updateAuthUI) {
+      const user = Auth.getCurrentUser ? Auth.getCurrentUser() : null;
+      if (user) Auth.updateAuthUI(user);
+    }
+  }
+
+  function onBorderChanged() {
+    // Sync border to sign-in button
+    if (typeof Auth !== 'undefined' && Auth.updateAuthUI) {
+      const user = Auth.getCurrentUser ? Auth.getCurrentUser() : null;
+      if (user) Auth.updateAuthUI(user);
+    }
   }
 
   async function saveAvatar(avatarData) {
@@ -471,18 +514,27 @@ const Profile = (() => {
     }
   }
 
+  // Default avatar inline SVG
+  const defaultAvatarSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23666'/%3E%3Ccircle cx='50' cy='40' r='18' fill='%23fff'/%3E%3Cpath d='M22 88 Q50 62 78 88' stroke='%23fff' stroke-width='8' fill='none'/%3E%3C/svg%3E";
+
   function applyAvatar(avatarData) {
     const avatarEl = document.getElementById('profileAvatar');
-    if (avatarEl && avatarData) {
-      if (avatarData.startsWith('preset:')) {
-        const id = parseInt(avatarData.split(':')[1]);
-        const preset = presetAvatars.find(a => a.id === id);
-        if (preset) {
-          avatarEl.src = preset.src;
-        }
-      } else {
-        avatarEl.src = avatarData;
+    if (!avatarEl) return;
+
+    if (!avatarData) {
+      // Reset ke default
+      avatarEl.src = defaultAvatarSvg;
+      return;
+    }
+
+    if (avatarData.startsWith('preset:')) {
+      const id = parseInt(avatarData.split(':')[1]);
+      const preset = presetAvatars.find(a => a.id === id);
+      if (preset) {
+        avatarEl.src = preset.src;
       }
+    } else {
+      avatarEl.src = avatarData;
     }
   }
 
@@ -498,7 +550,8 @@ const Profile = (() => {
     loadUserData,
     refreshTranslation,
     applyAvatar,
-    applyBorder
+    applyBorder,
+    deleteAvatar
   };
 })();
 

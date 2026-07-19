@@ -356,7 +356,7 @@
         
         <div class="profile-left">
           <div class="profile-avatar-wrapper">
-            <img src="assets/images/avatar-placeholder.jpg" alt="Avatar" id="profileAvatar" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><circle cx=\'50\' cy=\'50\' r=\'50\' fill=\'%23ccc\'/><circle cx=\'50\' cy=\'40\' r=\'20\' fill=\'%23fff\'/><path d=\'M20 90 Q50 60 80 90\' stroke=\'%23fff\' stroke-width=\'10\' fill=\'none\'/></svg>'">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23666'/%3E%3Ccircle cx='50' cy='40' r='18' fill='%23fff'/%3E%3Cpath d='M22 88 Q50 62 78 88' stroke='%23fff' stroke-width='8' fill='none'/%3E%3C/svg%3E" alt="Avatar" id="profileAvatar">
             <img src="assets/images/party-hat.png" alt="Hat" class="profile-hat" style="display:none;">
           </div>
           <button class="btn-profile-action btn-change-avatar" id="btnChangeAvatar">Change Avatar</button>
@@ -447,6 +447,7 @@
           <input type="file" id="avatarFileInput" accept="image/*" hidden>
           <p style="color:white; margin:0;">📷 Click to upload image</p>
         </div>
+        <button class="btn-delete-avatar" id="btnDeleteAvatar">🗑️ Hapus Foto</button>
         <p style="color:rgba(255,255,255,0.5); font-size:12px; text-align:center; margin-bottom:12px;">Or choose a preset avatar:</p>
         <div class="avatar-presets" id="avatarPresets"></div>
       </div>

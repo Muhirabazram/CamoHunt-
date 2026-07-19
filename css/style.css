@@ -2719,6 +2719,27 @@ body {
   background: rgba(255, 157, 0, 0.1);
 }
 
+.btn-delete-avatar {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 16px;
+  background: rgba(255, 59, 48, 0.2);
+  border: 1px solid rgba(255, 59, 48, 0.5);
+  border-radius: 8px;
+  color: #ff3b30;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-delete-avatar:hover {
+  background: rgba(255, 59, 48, 0.4);
+  border-color: #ff3b30;
+}
+
 .avatar-presets {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

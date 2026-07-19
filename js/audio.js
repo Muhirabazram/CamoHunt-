@@ -159,7 +159,10 @@ const AudioManager = (() => {
       }
     } catch (e) { /* ignore */ }
 
-    // Wait for user interaction to start BGM (browser policy)
+    // Try to autoplay immediately
+    playNextBgm();
+
+    // Fallback: play on first interaction if autoplay was blocked
     document.addEventListener('click', onFirstInteraction);
     document.addEventListener('touchstart', onFirstInteraction);
     document.addEventListener('touchend', onFirstInteraction);

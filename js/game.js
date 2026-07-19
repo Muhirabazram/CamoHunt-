@@ -352,16 +352,16 @@ const GameEngine = (() => {
     stageData.characters.forEach((char, index) => {
       if (foundCharacters.includes(char.id)) return; // Skip jika sudah ditemukan
 
-      const charEl = document.createElement('div');
+      const charEl = document.createElement('img');
       charEl.className = `game-character game-character--${currentLevel.difficulty}`;
       charEl.setAttribute('data-char-id', char.id);
+      charEl.src = index % 2 === 0
+        ? 'assets/images/character-meccha.png'
+        : 'assets/images/character-blocky.png';
+      charEl.alt = 'Hidden character';
       charEl.style.left = `${char.x}%`;
       charEl.style.top = `${char.y}%`;
       charEl.style.transform = 'translate(-50%, -50%)';
-
-      // Pilih tipe karakter (acak atau berdasarkan index)
-      const charType = index % 2 === 0 ? 'meccha' : 'blocky';
-      charEl.classList.add(`game-character--${charType}`);
 
       wrapper.appendChild(charEl);
     });
@@ -977,10 +977,15 @@ const GameEngine = (() => {
       panX = e.clientX - dragStartX;
       panY = e.clientY - dragStartY;
 
-      // Clamp pan values based on zoom level
-      const maxPan = (zoomLevel - 1) * 200;
-      panX = Math.max(-maxPan, Math.min(maxPan, panX));
-      panY = Math.max(-maxPan, Math.min(maxPan, panY));
+      // Clamp based on actual container size
+      const container = document.getElementById('gameImageContainer');
+      if (container) {
+        const rect = container.getBoundingClientRect();
+        const maxPanX = (zoomLevel - 1) * rect.width / 2;
+        const maxPanY = (zoomLevel - 1) * rect.height / 2;
+        panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+        panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+      }
 
       updateZoom();
     });
@@ -1013,9 +1018,15 @@ const GameEngine = (() => {
         panX = e.touches[0].clientX - dragStartX;
         panY = e.touches[0].clientY - dragStartY;
 
-        const maxPan = (zoomLevel - 1) * 200;
-        panX = Math.max(-maxPan, Math.min(maxPan, panX));
-        panY = Math.max(-maxPan, Math.min(maxPan, panY));
+        // Clamp based on actual container size
+        const container = document.getElementById('gameImageContainer');
+        if (container) {
+          const rect = container.getBoundingClientRect();
+          const maxPanX = (zoomLevel - 1) * rect.width / 2;
+          const maxPanY = (zoomLevel - 1) * rect.height / 2;
+          panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+          panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+        }
 
         updateZoom();
         e.preventDefault();

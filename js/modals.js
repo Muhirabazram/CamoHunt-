@@ -27,7 +27,10 @@ const Modals = (() => {
     loginWarning: 'modalLoginWarning',
     tutorial: 'modalTutorial',
     hintConfirm: 'modalHintConfirm',
-    fakeAd: 'modalFakeAd'
+    fakeAd: 'modalFakeAd',
+    changeAvatar: 'modalChangeAvatar',
+    changeBorder: 'modalChangeBorder',
+    avatarPreview: 'modalAvatarPreview'
   };
 
   // --- Private Methods ---
